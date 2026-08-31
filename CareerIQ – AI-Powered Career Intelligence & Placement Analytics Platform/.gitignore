@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+
+# IDE
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Data
+*.sqlite3
+*.db
+*.pkl
+*.joblib
+*.onnx
+
+# Logs
+*.log
