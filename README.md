@@ -1,535 +1,109 @@
-🎯 Career IQ
-AI-Powered Career & Placement Preparation Platform
-
-Career IQ is a career preparation platform designed to help students prepare for internships and campus placements in one place. The platform brings together resume analysis, skill assessment, aptitude practice, coding, SQL, technical preparation, mock tests, company preparation, and interview practice into a single career-focused environment.
-
-The goal of Career IQ is simple: help students understand where they currently stand, identify areas they need to improve, and prepare more systematically for placement opportunities.
-
-🚀 Why Career IQ?
-
-Students often use multiple platforms for different parts of placement preparation:
-
-One platform for aptitude
-Another for coding
-Another for SQL
-Different websites for interview questions
-Separate resources for company preparation
-Manual tracking of their preparation progress
-
-Career IQ aims to bring these activities together into one personalized placement preparation platform.
-
-The platform starts with the student's resume and uses the available information to organize relevant preparation areas.
-
-✨ Key Features
-📄 Resume Analysis
-
-Upload your resume and analyze the information available in it.
-
-The platform can organize information such as:
-
-Education
-Skills
-Projects
-Experience
-Certifications
-Achievements
-Technical skills
-Resume links
-
-The system is designed around an important principle:
-
-Information should come from the student's resume or their own input rather than being unnecessarily assumed.
-
-🧠 Skill Analysis
-
-Career IQ organizes the technical skills identified from the student's profile.
-
-Skills can be grouped into areas such as:
-
-Programming
-Databases
-Data Analytics
-Libraries
-Frameworks
-Development
-Tools & Technologies
-
-The platform can then connect these skills with relevant preparation activities.
-
-🎯 Personalized Preparation
-
-Instead of giving every student exactly the same preparation path, Career IQ is designed to consider:
-
-Resume skills
-Projects
-Target role
-Assessment performance
-Weak areas
-Strong areas
-
-This helps create a more focused preparation roadmap.
-
-📚 Aptitude Preparation
-
-Practice important placement aptitude topics including:
-
-Quantitative Aptitude
-Number System
-Percentages
-Profit & Loss
-Ratio & Proportion
-Average
-Time & Work
-Time, Speed & Distance
-Simple & Compound Interest
-Probability
-Permutation & Combination
-Algebra
-Geometry
-Data Interpretation
-Mixtures & Allegation
-Ages
-Logical Reasoning
-Number Series
-Coding-Decoding
-Blood Relations
-Direction Sense
-Syllogism
-Seating Arrangement
-Puzzles
-Statement & Conclusion
-Data Sufficiency
-Analogy
-Ranking
-Clocks & Calendars
-Verbal Ability
-Grammar
-Reading Comprehension
-Vocabulary
-Synonyms & Antonyms
-Sentence Correction
-Para Jumbles
-Sentence Completion
-💻 Coding & DSA Preparation
-
-Career IQ provides preparation areas for programming and data structures.
-
-Topics include:
-
-Programming Fundamentals
-Arrays
-Strings
-Searching
-Sorting
-Linked Lists
-Stack
-Queue
-Hashing
-Recursion
-Trees
-BST
-Heap
-Graphs
-Greedy Algorithms
-Dynamic Programming
-Sliding Window
-Two Pointer
-Prefix Sum
-
-Programming practice can be organized around languages such as:
-
-C
-C++
-Python
-Java
-JavaScript
-🗄️ SQL Preparation
-
-The SQL section focuses on concepts frequently useful in technical assessments and interviews.
-
-Topics include:
-
-SELECT
-WHERE
-ORDER BY
-GROUP BY
-HAVING
-Aggregate Functions
-Joins
-Subqueries
-CTEs
-CASE
-UNION
-EXISTS
-Window Functions
-Ranking
-Date Functions
-String Functions
-NULL Handling
-📝 Mock Tests
-
-Career IQ is designed to provide different types of assessments:
-
-Aptitude Tests
-Coding Tests
-SQL Tests
-Technical Tests
-Company-oriented Tests
-Full Placement Mock Tests
-
-Students can use these assessments to understand their preparation level and identify areas that need more practice.
-
-📊 Progress Tracking
-
-The platform can track preparation activity such as:
-
-Questions attempted
-Questions solved
-Accuracy
-Coding problems
-SQL practice
-Mock tests
-Interview sessions
-Strong topics
-Weak topics
-Preparation progress
-
-This makes it easier for students to understand their progress over time.
-
-❌ Wrong Question Notebook
-
-Questions answered incorrectly can be collected into a dedicated area.
-
-Students can revisit:
-
-Previously incorrect questions
-Correct answers
-Explanations
-Topics
-Difficulty levels
-
-This encourages students to learn from their mistakes instead of repeatedly making them.
-
-🔖 Bookmarks
-
-Students can save useful:
-
-Questions
-Coding problems
-SQL problems
-Companies
-Interview questions
-
-for later revision.
-
-🏢 Company Preparation
-
-Career IQ includes a company-focused preparation area where students can explore companies and prepare around relevant:
-
-Roles
-Skills
-Aptitude
-Coding
-Technical topics
-Interview preparation
-
-Company information should be treated carefully, especially information that can change over time such as hiring requirements, openings, eligibility, and recruitment schedules.
-
-🎤 Interview Preparation
-
-Career IQ is designed to support different interview preparation modes:
-
-Technical Interview
-HR Interview
-Project Interview
-Resume-based Interview
-Company-oriented Interview
-
-Students can practice questions based on their preparation areas and available resume information.
-
-📌 Project Interview Preparation
-
-Projects are an important part of student interviews.
-
-Career IQ can use project information available in the resume to help students prepare questions such as:
-
-Explain your project.
-What problem does it solve?
-Why did you choose this project?
-Which technologies did you use?
-What challenges did you face?
-How could you improve it?
-What did you personally contribute?
-
-The goal is to help students explain their actual projects clearly and confidently.
-
-🔄 Career IQ Workflow
-                Student
-                   │
-                   ▼
-             Upload Resume
-                   │
-                   ▼
-            Resume Analysis
-                   │
-                   ▼
-            Skill Extraction
-                   │
-                   ▼
-           Project & Education
-              Analysis
-                   │
-                   ▼
-           Select Target Role
-                   │
-                   ▼
-             Skill Assessment
-                   │
-                   ▼
-        Strength & Weakness Analysis
-                   │
-                   ▼
-        Personalized Preparation
-                   │
-          ┌────────┼─────────┐
-          ▼        ▼         ▼
-       Aptitude  Coding     SQL
-          │        │         │
-          └────────┼─────────┘
-                   ▼
-              Mock Tests
-                   │
-                   ▼
-          Technical Preparation
-                   │
-                   ▼
-            Interview Practice
-                   │
-                   ▼
-           Company Preparation
-                   │
-                   ▼
-          Placement Readiness
-🧩 Core Modules
-Module	Purpose
-📄 Resume	Upload and analyze resume information
-🧠 Skills	Organize and assess technical skills
-🎯 Roadmap	Create a focused preparation path
-📚 Aptitude	Quantitative, reasoning & verbal practice
-💻 Coding	Programming and coding practice
-🧮 DSA	Data structures and algorithms
-🗄️ SQL	SQL learning and practice
-📝 Mock Tests	Placement-style assessments
-🎤 Interviews	Technical, HR & project practice
-🏢 Companies	Company-oriented preparation
-📊 Progress	Track preparation performance
-🔖 Bookmarks	Save important content
-❌ Wrong Questions	Revise incorrect questions
-🛡️ Evidence-Based Personalization
-
-One of the core design principles of Career IQ is not presenting assumptions as facts.
-
-The platform should distinguish between:
-
-Resume Evidence
-      ↓
-Student Input
-      ↓
-Assessment Results
-      ↓
-AI Recommendations
-
-For example:
-
-Python
-✓ Found in Resume
-
-is different from:
-
-Python Assessment
-Score: 78%
-
-and different from:
-
-Recommendation
-Practice Advanced Python
-
-This separation helps keep the student's profile transparent and understandable.
-
-🧱 Technology
-
-The project is designed as a modern web application and can integrate technologies such as:
-
-React / Next.js
-Tailwind CSS
-Node.js
-REST APIs
-PostgreSQL
-Authentication
-AI/LLM APIs
-Resume parsing
-Database-driven question management
-
-The exact technologies used should match the current implementation of the project.
-
-📂 Project Structure
-
-A typical structure can look like:
+# CareerIQ — AI-Powered Career & Placement Preparation Platform
 
+CareerIQ is a career-preparation platform intended to bring resume analysis, skill assessment, aptitude, coding, SQL, mock tests, company preparation, and interview practice into one student workspace.
+
+Its goal is to help learners understand their current preparation level, identify skill gaps, and organize a more focused placement-preparation plan.
+
+## The problem
+
+Students often prepare across disconnected websites and manually track their progress. CareerIQ aims to consolidate these activities and connect preparation recommendations to the student's own resume, skills, target role, and assessment performance.
+
+## Main product areas
+
+The repository documentation and application modules cover the following areas. The exact availability of each capability depends on the current implementation and its configured data/providers.
+
+- **Resume analysis:** Extract and organize education, skills, projects, experience, and certifications from a supplied resume.
+- **Skill analysis:** Group technical skills across programming, databases, analytics, frameworks, and tools.
+- **Personalized roadmaps:** Organize preparation around target roles and identified skill gaps.
+- **Aptitude practice:** Quantitative aptitude, logical reasoning, and verbal ability.
+- **Coding and DSA:** Programming fundamentals, data structures, and algorithmic practice.
+- **SQL preparation:** Queries, joins, subqueries, CTEs, and window functions.
+- **Assessments:** Practice tests and performance tracking.
+- **Company preparation:** Organize preparation by role and company-specific topics.
+- **Interview practice:** Technical, HR, resume-based, and project-focused preparation.
+- **Analytics:** Progress, accuracy, strengths, and areas needing revision.
+
+## Architecture overview
+
+The repository is organized as a full-stack application with a frontend, Python backend, and relational database.
+
+```mermaid
+flowchart TD
+    U[Student] --> FE[Frontend application]
+    FE --> API[Backend API]
+    API --> AUTH[Authentication]
+    API --> RES[Resume analysis service]
+    API --> SK[Skill gap and roadmap services]
+    API --> AS[Assessments, coding and SQL modules]
+    API --> AN[Placement and interview analytics]
+    RES --> DB[(Relational database)]
+    SK --> DB
+    AS --> DB
+    AN --> DB
+```
+
+## Technology stack
+
+Based on the repository structure:
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, JavaScript |
+| Backend | Python, FastAPI |
+| Data | SQL database, schema and seed scripts |
+| Services | Resume analysis, skill-gap analysis, roadmaps, assessments, SQL practice, analytics |
+| Deployment/development | Docker, Docker Compose |
+
+Check the current `frontend/package.json` and `backend/requirements.txt` for the precise dependency versions.
+
+## Repository structure
+
+The project files are contained in the `CareerIQ – AI-Powered Career Intelligence & Placement Analytics Platform/` directory.
+
+```text
 CareerIQ/
-│
-├── app/
-├── components/
-├── public/
-├── lib/
-├── api/
+├── backend/
+│   ├── app/
+│   │   ├── routers/
+│   │   └── services/
+│   ├── tests/
+│   └── requirements.txt
 ├── database/
-├── data/
-├── services/
-├── README.md
-├── package.json
-└── ...
+│   └── schema.sql
+├── docs/
+│   ├── architecture.md
+│   ├── dataset-integration.md
+│   └── setup.md
+├── frontend/
+│   ├── src/
+│   └── package.json
+└── docker-compose.yml
+```
 
-The exact structure may vary depending on the current implementation.
+## Setup
 
-⚙️ Getting Started
-1. Clone the Repository
-git clone https://github.com/SonuKumar-suman09/CarrierIQ.git
-2. Open the Project
-cd CarrierIQ
-3. Install Dependencies
-npm install
-4. Configure Environment Variables
+The repository includes dedicated setup instructions. Start with:
 
-Create a .env.local file if required by the project.
+- [Local setup guide](CareerIQ%20%E2%80%93%20AI-Powered%20Career%20Intelligence%20%26%20Placement%20Analytics%20Platform/docs/setup.md)
+- [Architecture documentation](CareerIQ%20%E2%80%93%20AI-Powered%20Career%20Intelligence%20%26%20Placement%20Analytics%20Platform/docs/architecture.md)
+- [Dataset integration guide](CareerIQ%20%E2%80%93%20AI-Powered%20Career%20Intelligence%20%26%20Placement%20Analytics%20Platform/docs/dataset-integration.md)
 
-Example:
+The application uses separate frontend and backend environment configuration. Copy the relevant `.env.example` files to local environment files and add your own credentials. Never commit real API keys, passwords, or tokens.
 
-DATABASE_URL=your_database_url
-AI_API_KEY=your_api_key
+## Screenshots and demo
 
-Never commit API keys or passwords to GitHub.
+No screenshot assets or verified public demo URL were found in the repository during this review. Add screenshots from a running build and a public demo link once deployment is available; do not use mock screenshots as proof of implemented functionality.
 
-5. Start the Development Server
-npm run dev
+## Testing
 
-Then open the local development URL shown by the application.
+A backend test directory is present. Run the test commands documented in the setup guide and add frontend build/type-check verification before presenting a release as production-ready.
 
-🧪 Testing
+## Current limitations to communicate
 
-The project should be tested across the major user flows:
+- Resume and placement recommendations should be checked by the student; they are guidance, not guarantees of selection.
+- Company hiring criteria, openings, and assessment patterns can change and should be refreshed from reliable sources.
+- Do not upload resumes containing sensitive information unless the deployment and data-handling practices are understood.
 
-Resume
-Resume upload
-Resume parsing
-Missing information handling
-Skill extraction
-Project extraction
-Practice
-Question loading
-Answer submission
-Score calculation
-Difficulty filtering
-Topic filtering
-Coding
-Code execution
-Submission
-Test case evaluation
-Error handling
-SQL
-Query execution
-Result comparison
-SQL error handling
-Tests
-Timer
-Question navigation
-Mark for review
-Submission
-Result calculation
-Interview
-Start interview
-Answer questions
-Evaluation
-Follow-up questions
-Session history
-Progress
-Activity tracking
-Accuracy
-Test history
-Weak/strong areas
-🔐 Security Considerations
+## Author
 
-Career IQ should follow secure development practices including:
-
-Secure authentication
-Password protection
-Environment variables for secrets
-Input validation
-Secure file uploads
-API authorization
-Protection against SQL injection
-XSS protection
-Rate limiting where required
-
-Never expose secret API keys in frontend code.
-
-🎓 Target Users
-
-Career IQ is primarily designed for:
-
-College students
-Final-year students
-Students preparing for campus placements
-Internship seekers
-Fresh graduates
-Students preparing for technical interviews
-Students preparing for aptitude rounds
-🌱 Future Improvements
-
-Potential future improvements include:
-
-More advanced adaptive assessments
-Voice-based interview practice
-Resume improvement suggestions
-More company-specific preparation
-Real-time job/internship information
-Advanced coding evaluation
-Learning-resource recommendations
-Detailed placement analytics
-Mobile application
-Personalized study reminders
-More extensive question banks
-🎯 Vision
-
-The long-term vision of Career IQ is to become a single career preparation workspace for students.
-
-Instead of asking:
-
-"What should I study next?"
-
-students should be able to use Career IQ to understand:
-
-Where am I now?
-       ↓
-What are my strengths?
-       ↓
-What are my weaknesses?
-       ↓
-What should I practice?
-       ↓
-Which roles fit my profile?
-       ↓
-How should I prepare?
-       ↓
-Am I improving?
-       ↓
-Am I ready for interviews?
-👨‍💻 Developer
-
-Sonu Kumar Suman
-
-B.Tech – Computer Science & Engineering
-
-Career IQ is developed as a project focused on applying software development, data analysis, AI-assisted personalization, and placement preparation concepts to solve a practical student problem.
- 
- 
+**Sonu Kumar Suman** · [GitHub](https://github.com/SonuKumar-suman09) · [Portfolio](https://sonu123.vercel.app/)
