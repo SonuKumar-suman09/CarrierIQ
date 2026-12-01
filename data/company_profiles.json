@@ -1,0 +1,2410 @@
+[
+  {
+    "id": 1,
+    "name": "TCS",
+    "sector": "IT services and consulting",
+    "introduction": "TCS operates in it services and consulting. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "Java",
+      "SQL",
+      "DSA",
+      "Communication"
+    ],
+    "roles": [
+      "Assistant System Engineer",
+      "Digital Specialist"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Java fundamentals, arrays, SQL joins and customer communication.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "1-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "1-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "1-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "1-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "1-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "1-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "1-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "In Java, why are hash codes used by a HashMap?",
+        "options": [
+          "To select a bucket before checking key equality",
+          "To encrypt every key before storage",
+          "To guarantee keys are unique without equality checks",
+          "To replace the equals method entirely"
+        ],
+        "answer": "To select a bucket before checking key equality",
+        "explanation": "They encrypt every key"
+      },
+      {
+        "id": "1-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "TCS role focus: Java fundamentals, arrays, SQL joins and customer communication. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 1
+      },
+      {
+        "id": "1-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "TCS role focus: Java fundamentals, arrays, SQL joins and customer communication. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 1
+      },
+      {
+        "id": "1-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Assistant System Engineer role at TCS, explain Java fundamentals, arrays, SQL joins and customer communication. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "1-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Assistant System Engineer role at TCS? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "1-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "1-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "1-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "1-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "1-mock-5",
+        "prompt": "In Java, why are hash codes used by a HashMap?",
+        "options": [
+          "To select a bucket before checking key equality",
+          "To encrypt every key before storage",
+          "To guarantee keys are unique without equality checks",
+          "To replace the equals method entirely"
+        ],
+        "answer": "To select a bucket before checking key equality",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Infosys",
+    "sector": "IT services and consulting",
+    "introduction": "Infosys operates in it services and consulting. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "Java",
+      "Python",
+      "SQL",
+      "Analytical reasoning"
+    ],
+    "roles": [
+      "Systems Engineer",
+      "Specialist Programmer"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Programming fundamentals, data structures and clear reasoning.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "2-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "2-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "2-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "2-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "2-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "2-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "2-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "What is expected lookup complexity in a well-distributed hash table?",
+        "options": [
+          "O(1)",
+          "O(log n)",
+          "O(n)",
+          "O(n²)"
+        ],
+        "answer": "O(1)",
+        "explanation": "O(log n)"
+      },
+      {
+        "id": "2-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Infosys role focus: Programming fundamentals, data structures and clear reasoning. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 3
+      },
+      {
+        "id": "2-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Infosys role focus: Programming fundamentals, data structures and clear reasoning. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 8
+      },
+      {
+        "id": "2-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Systems Engineer role at Infosys, explain Programming fundamentals, data structures and clear reasoning. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "2-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Systems Engineer role at Infosys? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "2-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "2-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "2-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "2-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "2-mock-5",
+        "prompt": "What is expected lookup complexity in a well-distributed hash table?",
+        "options": [
+          "O(1)",
+          "O(log n)",
+          "O(n)",
+          "O(n²)"
+        ],
+        "answer": "O(1)",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Wipro",
+    "sector": "IT services and consulting",
+    "introduction": "Wipro operates in it services and consulting. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "C",
+      "Java",
+      "SQL",
+      "Networking"
+    ],
+    "roles": [
+      "Project Engineer",
+      "Software Engineer"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Core programming, database concepts and communication.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "3-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "3-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "3-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "3-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "3-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "3-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "3-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which C feature lets a function modify a caller variable through its address?",
+        "options": [
+          "Pointer parameter",
+          "Enum parameter",
+          "Typedef declaration",
+          "Preprocessor constant"
+        ],
+        "answer": "Pointer parameter",
+        "explanation": "Enum"
+      },
+      {
+        "id": "3-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Wipro role focus: Core programming, database concepts and communication. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 7
+      },
+      {
+        "id": "3-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Wipro role focus: Core programming, database concepts and communication. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 3
+      },
+      {
+        "id": "3-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Project Engineer role at Wipro, explain Core programming, database concepts and communication. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "3-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Project Engineer role at Wipro? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "3-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "3-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "3-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "3-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "3-mock-5",
+        "prompt": "Which C feature lets a function modify a caller variable through its address?",
+        "options": [
+          "Pointer parameter",
+          "Enum parameter",
+          "Typedef declaration",
+          "Preprocessor constant"
+        ],
+        "answer": "Pointer parameter",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Accenture",
+    "sector": "Technology consulting and services",
+    "introduction": "Accenture operates in technology consulting and services. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "SQL",
+      "Cloud",
+      "Communication",
+      "Problem solving"
+    ],
+    "roles": [
+      "Associate Software Engineer",
+      "Analyst"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "SQL, cloud fundamentals and client communication.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "4-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "4-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "4-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "4-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "4-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "4-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "4-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which clause filters grouped aggregate results?",
+        "options": [
+          "HAVING",
+          "WHERE",
+          "ORDER BY",
+          "FROM"
+        ],
+        "answer": "HAVING",
+        "explanation": "WHERE"
+      },
+      {
+        "id": "4-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Accenture role focus: SQL, cloud fundamentals and client communication. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 2
+      },
+      {
+        "id": "4-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Accenture role focus: SQL, cloud fundamentals and client communication. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 2
+      },
+      {
+        "id": "4-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Associate Software Engineer role at Accenture, explain SQL, cloud fundamentals and client communication. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "4-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Associate Software Engineer role at Accenture? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "4-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "4-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "4-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "4-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "4-mock-5",
+        "prompt": "Which clause filters grouped aggregate results?",
+        "options": [
+          "HAVING",
+          "WHERE",
+          "ORDER BY",
+          "FROM"
+        ],
+        "answer": "HAVING",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Cognizant",
+    "sector": "IT services and digital engineering",
+    "introduction": "Cognizant operates in it services and digital engineering. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "Java",
+      "SQL",
+      "SDLC",
+      "Communication"
+    ],
+    "roles": [
+      "Programmer Analyst",
+      "Software Engineer"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Programming, SQL, SDLC and scenario-based communication.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "5-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "5-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "5-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "5-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "5-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "5-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "5-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which ACID property means committed changes survive system failure?",
+        "options": [
+          "Durability",
+          "Isolation",
+          "Atomicity",
+          "Consistency"
+        ],
+        "answer": "Durability",
+        "explanation": "Isolation"
+      },
+      {
+        "id": "5-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Cognizant role focus: Programming, SQL, SDLC and scenario-based communication. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 5
+      },
+      {
+        "id": "5-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Cognizant role focus: Programming, SQL, SDLC and scenario-based communication. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 2
+      },
+      {
+        "id": "5-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Programmer Analyst role at Cognizant, explain Programming, SQL, SDLC and scenario-based communication. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "5-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Programmer Analyst role at Cognizant? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "5-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "5-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "5-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "5-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "5-mock-5",
+        "prompt": "Which ACID property means committed changes survive system failure?",
+        "options": [
+          "Durability",
+          "Isolation",
+          "Atomicity",
+          "Consistency"
+        ],
+        "answer": "Durability",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Capgemini",
+    "sector": "Technology consulting and engineering",
+    "introduction": "Capgemini operates in technology consulting and engineering. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "Pseudocode",
+      "Java",
+      "SQL",
+      "Logical reasoning"
+    ],
+    "roles": [
+      "Software Engineer",
+      "Analyst"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Pseudocode, aptitude, coding and project discussion.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "6-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "6-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "6-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "6-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "6-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "6-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "6-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "What does breadth-first tree traversal visit first?",
+        "options": [
+          "Nodes level by level",
+          "Nodes in sorted-value order",
+          "Only leaf nodes",
+          "Deepest nodes first"
+        ],
+        "answer": "Nodes level by level",
+        "explanation": "Nodes in sorted-value order"
+      },
+      {
+        "id": "6-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Capgemini role focus: Pseudocode, aptitude, coding and project discussion. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 3
+      },
+      {
+        "id": "6-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Capgemini role focus: Pseudocode, aptitude, coding and project discussion. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 1
+      },
+      {
+        "id": "6-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Software Engineer role at Capgemini, explain Pseudocode, aptitude, coding and project discussion. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "6-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Software Engineer role at Capgemini? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "6-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "6-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "6-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "6-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "6-mock-5",
+        "prompt": "What does breadth-first tree traversal visit first?",
+        "options": [
+          "Nodes level by level",
+          "Nodes in sorted-value order",
+          "Only leaf nodes",
+          "Deepest nodes first"
+        ],
+        "answer": "Nodes level by level",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "IBM",
+    "sector": "Enterprise technology and consulting",
+    "introduction": "IBM operates in enterprise technology and consulting. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "Python",
+      "Cloud",
+      "Data",
+      "Enterprise systems"
+    ],
+    "roles": [
+      "Software Developer",
+      "Associate Consultant"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Programming, cloud/data fundamentals and role-based discussion.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "7-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "7-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "7-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "7-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "7-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "7-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "7-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which cloud model provides managed application runtime?",
+        "options": [
+          "PaaS",
+          "IaaS",
+          "SaaS",
+          "On-premises hosting"
+        ],
+        "answer": "PaaS",
+        "explanation": "Bare metal"
+      },
+      {
+        "id": "7-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "IBM role focus: Programming, cloud/data fundamentals and role-based discussion. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 14
+      },
+      {
+        "id": "7-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "IBM role focus: Programming, cloud/data fundamentals and role-based discussion. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 9
+      },
+      {
+        "id": "7-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Software Developer role at IBM, explain Programming, cloud/data fundamentals and role-based discussion. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "7-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Software Developer role at IBM? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "7-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "7-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "7-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "7-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "7-mock-5",
+        "prompt": "Which cloud model provides managed application runtime?",
+        "options": [
+          "PaaS",
+          "IaaS",
+          "SaaS",
+          "On-premises hosting"
+        ],
+        "answer": "PaaS",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Tech Mahindra",
+    "sector": "IT services and communications technology",
+    "introduction": "Tech Mahindra operates in it services and communications technology. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "Networking",
+      "Java",
+      "SQL",
+      "Customer scenarios"
+    ],
+    "roles": [
+      "Associate Software Engineer",
+      "Network Engineer"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Programming, networking concepts and communication.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "8-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "8-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "8-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "8-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "8-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "8-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "8-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which protocol resolves a domain name to an IP address?",
+        "options": [
+          "DNS",
+          "DHCP",
+          "SSH",
+          "SMTP"
+        ],
+        "answer": "DNS",
+        "explanation": "DHCP"
+      },
+      {
+        "id": "8-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Tech Mahindra role focus: Programming, networking concepts and communication. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 11
+      },
+      {
+        "id": "8-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Tech Mahindra role focus: Programming, networking concepts and communication. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 1
+      },
+      {
+        "id": "8-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Associate Software Engineer role at Tech Mahindra, explain Programming, networking concepts and communication. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "8-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Associate Software Engineer role at Tech Mahindra? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "8-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "8-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "8-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "8-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "8-mock-5",
+        "prompt": "Which protocol resolves a domain name to an IP address?",
+        "options": [
+          "DNS",
+          "DHCP",
+          "SSH",
+          "SMTP"
+        ],
+        "answer": "DNS",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "HCL",
+    "sector": "Technology services and engineering",
+    "introduction": "HCL operates in technology services and engineering. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "C++",
+      "Java",
+      "Operating systems",
+      "DBMS"
+    ],
+    "roles": [
+      "Software Engineer",
+      "Graduate Engineer Trainee"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Programming, core computer science and role-focused technical rounds.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "9-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "9-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "9-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "9-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "9-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "9-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "9-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which structure commonly stores function-call frames?",
+        "options": [
+          "Stack",
+          "Queue",
+          "Hash set",
+          "Heap"
+        ],
+        "answer": "Stack",
+        "explanation": "Queue"
+      },
+      {
+        "id": "9-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "HCL role focus: Programming, core computer science and role-focused technical rounds. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 8
+      },
+      {
+        "id": "9-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "HCL role focus: Programming, core computer science and role-focused technical rounds. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 2
+      },
+      {
+        "id": "9-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Software Engineer role at HCL, explain Programming, core computer science and role-focused technical rounds. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "9-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Software Engineer role at HCL? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "9-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "9-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "9-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "9-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "9-mock-5",
+        "prompt": "Which structure commonly stores function-call frames?",
+        "options": [
+          "Stack",
+          "Queue",
+          "Hash set",
+          "Heap"
+        ],
+        "answer": "Stack",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Deloitte",
+    "sector": "Professional services and technology consulting",
+    "introduction": "Deloitte operates in professional services and technology consulting. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "SQL",
+      "Analytics",
+      "Structured cases",
+      "Communication"
+    ],
+    "roles": [
+      "Analyst",
+      "Technology Consultant"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Analytical reasoning, SQL, scenarios and communication.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "10-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "10-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "10-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "10-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "10-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "10-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "10-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which expression counts non-NULL values in a column?",
+        "options": [
+          "COUNT(column_name)",
+          "COUNT(*)",
+          "SUM(column_name)",
+          "AVG(*)"
+        ],
+        "answer": "COUNT(column_name)",
+        "explanation": "COUNT(*)"
+      },
+      {
+        "id": "10-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Deloitte role focus: Analytical reasoning, SQL, scenarios and communication. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 2
+      },
+      {
+        "id": "10-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Deloitte role focus: Analytical reasoning, SQL, scenarios and communication. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 15
+      },
+      {
+        "id": "10-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Analyst role at Deloitte, explain Analytical reasoning, SQL, scenarios and communication. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "10-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Analyst role at Deloitte? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "10-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "10-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "10-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "10-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "10-mock-5",
+        "prompt": "Which expression counts non-NULL values in a column?",
+        "options": [
+          "COUNT(column_name)",
+          "COUNT(*)",
+          "SUM(column_name)",
+          "AVG(*)"
+        ],
+        "answer": "COUNT(column_name)",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Amazon",
+    "sector": "Technology and commerce",
+    "introduction": "Amazon operates in technology and commerce. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "DSA",
+      "System design",
+      "Java",
+      "Behavioral examples"
+    ],
+    "roles": [
+      "Software Development Engineer",
+      "Data Engineer"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Coding, problem solving and role-based behavioral examples.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "11-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "11-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "11-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "11-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "11-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "11-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "11-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which structure supports efficient access to the smallest item?",
+        "options": [
+          "Min-heap",
+          "Stack",
+          "Queue",
+          "Unsorted list"
+        ],
+        "answer": "Min-heap",
+        "explanation": "Stack"
+      },
+      {
+        "id": "11-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Amazon role focus: Coding, problem solving and role-based behavioral examples. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 1
+      },
+      {
+        "id": "11-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Amazon role focus: Coding, problem solving and role-based behavioral examples. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 8
+      },
+      {
+        "id": "11-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Software Development Engineer role at Amazon, explain Coding, problem solving and role-based behavioral examples. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "11-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Software Development Engineer role at Amazon? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "11-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "11-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "11-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "11-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "11-mock-5",
+        "prompt": "Which structure supports efficient access to the smallest item?",
+        "options": [
+          "Min-heap",
+          "Stack",
+          "Queue",
+          "Unsorted list"
+        ],
+        "answer": "Min-heap",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Microsoft",
+    "sector": "Software, cloud and productivity technology",
+    "introduction": "Microsoft operates in software, cloud and productivity technology. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "DSA",
+      "Object-oriented design",
+      "Systems",
+      "Azure"
+    ],
+    "roles": [
+      "Software Engineer",
+      "Cloud Solution Engineer"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Coding, design discussion and role-based collaboration examples.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "12-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "12-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "12-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "12-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "12-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "12-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "12-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "What does Big-O describe?",
+        "options": [
+          "Asymptotic resource growth",
+          "Exact runtime on one laptop",
+          "Source-code line count",
+          "Network bandwidth only"
+        ],
+        "answer": "Asymptotic resource growth",
+        "explanation": "Exact runtime on one laptop"
+      },
+      {
+        "id": "12-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Microsoft role focus: Coding, design discussion and role-based collaboration examples. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 3
+      },
+      {
+        "id": "12-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Microsoft role focus: Coding, design discussion and role-based collaboration examples. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 6
+      },
+      {
+        "id": "12-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Software Engineer role at Microsoft, explain Coding, design discussion and role-based collaboration examples. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "12-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Software Engineer role at Microsoft? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "12-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "12-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "12-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "12-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "12-mock-5",
+        "prompt": "What does Big-O describe?",
+        "options": [
+          "Asymptotic resource growth",
+          "Exact runtime on one laptop",
+          "Source-code line count",
+          "Network bandwidth only"
+        ],
+        "answer": "Asymptotic resource growth",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Google",
+    "sector": "Software, cloud and internet services",
+    "introduction": "Google operates in software, cloud and internet services. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "Algorithms",
+      "Complexity",
+      "Systems",
+      "Python"
+    ],
+    "roles": [
+      "Software Engineer",
+      "Site Reliability Engineer"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "Algorithmic problem solving, design and behavioral conversations.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "13-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "13-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "13-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "13-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "13-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "13-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "13-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "Which algorithm finds shortest paths in an unweighted graph?",
+        "options": [
+          "Breadth-first search",
+          "Depth-first search",
+          "Quicksort",
+          "Binary search"
+        ],
+        "answer": "Breadth-first search",
+        "explanation": "Depth-first search"
+      },
+      {
+        "id": "13-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Google role focus: Algorithmic problem solving, design and behavioral conversations. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 11
+      },
+      {
+        "id": "13-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Google role focus: Algorithmic problem solving, design and behavioral conversations. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 6
+      },
+      {
+        "id": "13-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Software Engineer role at Google, explain Algorithmic problem solving, design and behavioral conversations. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "13-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Software Engineer role at Google? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "13-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "13-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "13-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "13-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "13-mock-5",
+        "prompt": "Which algorithm finds shortest paths in an unweighted graph?",
+        "options": [
+          "Breadth-first search",
+          "Depth-first search",
+          "Quicksort",
+          "Binary search"
+        ],
+        "answer": "Breadth-first search",
+        "category": "Technical MCQ"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Oracle",
+    "sector": "Database and enterprise software",
+    "introduction": "Oracle operates in database and enterprise software. This overview is a starting point for role research, not a live job listing.",
+    "skills": [
+      "SQL",
+      "DBMS",
+      "Java",
+      "Cloud applications"
+    ],
+    "roles": [
+      "Software Developer",
+      "Database Administrator"
+    ],
+    "eligibility": "Eligibility depends on the specific opening, location, graduation year, degree, and employer policy. Verify the current job description on the official careers site.",
+    "recruitment_process": "A typical process may include application screening, an online assessment, role-specific technical evaluation, interviews, and HR discussion. Rounds vary by role and hiring cycle; confirm on the official careers portal.",
+    "focus": "SQL/DBMS fundamentals, programming and role-specific discussion.",
+    "rounds": [
+      "Application and eligibility review",
+      "Online assessment (format varies)",
+      "Technical or role-specific interview",
+      "HR or behavioral discussion (when applicable)"
+    ],
+    "questions": [
+      {
+        "id": "14-Aptitude-1",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "answer": "450"
+      },
+      {
+        "id": "14-Aptitude-2",
+        "category": "Aptitude",
+        "kind": "Practice",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "answer": "680"
+      },
+      {
+        "id": "14-Logical reasoning-1",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "answer": "48"
+      },
+      {
+        "id": "14-Logical reasoning-2",
+        "category": "Logical reasoning",
+        "kind": "Practice",
+        "prompt": "All APIs are services. Some services are internal. Must some APIs be internal?",
+        "answer": "No, the premises do not establish an overlap."
+      },
+      {
+        "id": "14-Verbal ability-1",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "Choose the clearer incident update: “We found the cause, fixed it, and verified the retry path.” or “It was sort of handled.”",
+        "answer": "We found the cause, fixed it, and verified the retry path."
+      },
+      {
+        "id": "14-Verbal ability-2",
+        "category": "Verbal ability",
+        "kind": "Practice",
+        "prompt": "In a technical report, what does “mitigate” mean?",
+        "answer": "Reduce the severity or likelihood of a risk."
+      },
+      {
+        "id": "14-mcq",
+        "category": "Technical MCQ",
+        "kind": "Practice",
+        "prompt": "What is the primary read-side benefit of a database index?",
+        "options": [
+          "Faster lookup for selected access patterns",
+          "Faster every write",
+          "Automatic correctness",
+          "Lower network latency"
+        ],
+        "answer": "Faster lookup for selected access patterns",
+        "explanation": "Faster every write"
+      },
+      {
+        "id": "14-code",
+        "category": "Coding",
+        "kind": "Practice",
+        "prompt": "Oracle role focus: SQL/DBMS fundamentals, programming and role-specific discussion. Demonstrate an algorithm, explain complexity, and test edge cases.",
+        "coding_problem_id": 3
+      },
+      {
+        "id": "14-sql",
+        "category": "SQL",
+        "kind": "Practice",
+        "prompt": "Oracle role focus: SQL/DBMS fundamentals, programming and role-specific discussion. Practice data querying and explain the result to a stakeholder.",
+        "sql_question_id": 7
+      },
+      {
+        "id": "14-tech",
+        "category": "Technical interview",
+        "kind": "Practice",
+        "prompt": "For a Software Developer role at Oracle, explain SQL/DBMS fundamentals, programming and role-specific discussion. using a project example, trade-off, and measurable result."
+      },
+      {
+        "id": "14-hr",
+        "category": "HR interview",
+        "kind": "Practice",
+        "prompt": "Why this Software Developer role at Oracle? Connect your answer to a product or customer problem you have researched."
+      }
+    ],
+    "provenance": "Practice material written for preparation. No question is represented as a verified previous interview question.",
+    "mock_test": [
+      {
+        "id": "14-mock-1",
+        "prompt": "A service handles 240 requests in 8 minutes. At the same rate, how many in 15 minutes?",
+        "options": [
+          "450",
+          "360",
+          "420",
+          "480"
+        ],
+        "answer": "450",
+        "category": "Aptitude"
+      },
+      {
+        "id": "14-mock-2",
+        "prompt": "A price of 800 is reduced by 15%. What is the new price?",
+        "options": [
+          "680",
+          "660",
+          "700",
+          "720"
+        ],
+        "answer": "680",
+        "category": "Aptitude"
+      },
+      {
+        "id": "14-mock-3",
+        "prompt": "A sequence doubles each step: 3, 6, 12, 24. What is next?",
+        "options": [
+          "48",
+          "36",
+          "42",
+          "54"
+        ],
+        "answer": "48",
+        "category": "Logical reasoning"
+      },
+      {
+        "id": "14-mock-4",
+        "prompt": "Choose the clearer incident update.",
+        "options": [
+          "We found the cause, fixed it, and verified the retry path.",
+          "It was sort of handled.",
+          "The issue is someone else’s fault.",
+          "We might look later."
+        ],
+        "answer": "We found the cause, fixed it, and verified the retry path.",
+        "category": "Verbal ability"
+      },
+      {
+        "id": "14-mock-5",
+        "prompt": "What is the primary read-side benefit of a database index?",
+        "options": [
+          "Faster lookup for selected access patterns",
+          "Faster every write",
+          "Automatic correctness",
+          "Lower network latency"
+        ],
+        "answer": "Faster lookup for selected access patterns",
+        "category": "Technical MCQ"
+      }
+    ]
+  }
+]

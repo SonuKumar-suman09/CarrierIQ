@@ -1,0 +1,927 @@
+{
+  "schema_sql": "\nCREATE TABLE departments(id INTEGER PRIMARY KEY,name TEXT);\nCREATE TABLE employees(id INTEGER PRIMARY KEY,name TEXT,department_id INTEGER,salary INTEGER,hire_date TEXT,manager_id INTEGER,active INTEGER,email TEXT);\nCREATE TABLE customers(id INTEGER PRIMARY KEY,name TEXT,city TEXT);\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT,category TEXT,price REAL);\nCREATE TABLE orders(id INTEGER PRIMARY KEY,customer_id INTEGER,order_date TEXT,status TEXT,total REAL);\nCREATE TABLE order_items(id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,quantity INTEGER,unit_price REAL);\nCREATE TABLE courses(id INTEGER PRIMARY KEY,title TEXT);\nCREATE TABLE enrollments(id INTEGER PRIMARY KEY,course_id INTEGER,student TEXT,score REAL);\nINSERT INTO departments VALUES(1,'Engineering'),(2,'Analytics'),(3,'People'),(4,'Support');\nINSERT INTO employees VALUES(1,'Asha',1,120000,'2022-05-01',NULL,1,'asha@x.test'),(2,'Noah',1,95000,'2024-02-10',1,1,'noah@x.test'),(3,'Mira',2,88000,'2023-09-15',NULL,1,'mira@x.test'),(4,'Ishan',2,72000,'2024-04-20',3,1,'ishan@x.test'),(5,'Zoya',3,80000,'2021-01-12',NULL,1,'zoya@x.test'),(6,'Leo',1,95000,'2025-01-05',1,0,'leo@x.test'),(7,'Arun',2,91000,'2020-08-08',3,1,'arun@x.test');\nINSERT INTO customers VALUES(1,'Kavya','Delhi'),(2,'Dev','Mumbai'),(3,'Riya','Delhi'),(4,'Omar','Pune');\nINSERT INTO products VALUES(1,'Keyboard','Accessories',75),(2,'Monitor','Displays',220),(3,'Mouse','Accessories',25),(4,'Dock','Accessories',150),(5,'Webcam','Displays',95);\nINSERT INTO orders VALUES(1,1,'2025-01-03','completed',100),(2,1,'2025-02-10','completed',150),(3,2,'2025-02-12','cancelled',80),(4,3,'2025-03-01','completed',220),(5,2,'2025-03-02','completed',300);\nINSERT INTO order_items VALUES(1,1,1,1,75),(2,1,3,1,25),(3,2,4,1,150),(4,3,3,2,25),(5,4,2,1,220),(6,5,2,1,220),(7,5,5,1,80);\nINSERT INTO courses VALUES(1,'SQL Foundations'),(2,'Algorithms'),(3,'Data Analytics');\nINSERT INTO enrollments VALUES(1,1,'A',82),(2,1,'B',91),(3,2,'C',77),(4,2,'D',89),(5,3,'E',95),(6,3,'F',85),(7,3,'G',80);\n\nCREATE TABLE candidates(name TEXT,department TEXT,score INTEGER); INSERT INTO candidates VALUES ('Asha','Computer Science',82),('Noah','Electronics',74),('Mira','Computer Science',91),('Ishan','Information Technology',68),('Zoya','Electronics',88);\n",
+  "questions": [
+    {
+      "id": 1,
+      "title": "Employees by department",
+      "topic": "GROUP BY",
+      "difficulty": "Easy",
+      "prompt": "Count active employees in each department. Show department and count, largest first.",
+      "solution_sql": "SELECT d.name AS department,COUNT(e.id) AS employee_count FROM departments d LEFT JOIN employees e ON e.department_id=d.id AND e.active=1 GROUP BY d.id,d.name ORDER BY employee_count DESC,department;",
+      "explanation": "Use a left join to retain departments with no active employees.",
+      "expected_columns": [
+        "department",
+        "employee_count"
+      ],
+      "expected_rows": [
+        {
+          "department": "Analytics",
+          "employee_count": 3
+        },
+        {
+          "department": "Engineering",
+          "employee_count": 2
+        },
+        {
+          "department": "People",
+          "employee_count": 1
+        },
+        {
+          "department": "Support",
+          "employee_count": 0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Departments above salary average",
+      "topic": "HAVING",
+      "difficulty": "Medium",
+      "prompt": "Return departments with average active salary >= 80000. Include the rounded average.",
+      "solution_sql": "SELECT d.name AS department,ROUND(AVG(e.salary),2) AS average_salary FROM employees e JOIN departments d ON d.id=e.department_id WHERE e.active=1 GROUP BY d.id,d.name HAVING AVG(e.salary)>=80000 ORDER BY average_salary DESC;",
+      "explanation": "HAVING filters grouped results after aggregation.",
+      "expected_columns": [
+        "department",
+        "average_salary"
+      ],
+      "expected_rows": [
+        {
+          "department": "Engineering",
+          "average_salary": 107500.0
+        },
+        {
+          "department": "Analytics",
+          "average_salary": 83666.67
+        },
+        {
+          "department": "People",
+          "average_salary": 80000.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Customers with no orders",
+      "topic": "LEFT JOIN",
+      "difficulty": "Easy",
+      "prompt": "Find customers who have never placed an order. Return id and name.",
+      "solution_sql": "SELECT c.id,c.name FROM customers c LEFT JOIN orders o ON o.customer_id=c.id WHERE o.id IS NULL ORDER BY c.id;",
+      "explanation": "An unmatched row from a left join has a null order id.",
+      "expected_columns": [
+        "id",
+        "name"
+      ],
+      "expected_rows": [
+        {
+          "id": 4,
+          "name": "Omar"
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Monthly completed revenue",
+      "topic": "Aggregate functions",
+      "difficulty": "Medium",
+      "prompt": "For each month, total completed order revenue. Return YYYY-MM and revenue.",
+      "solution_sql": "SELECT substr(order_date,1,7) AS month,ROUND(SUM(total),2) AS revenue FROM orders WHERE status='completed' GROUP BY substr(order_date,1,7) ORDER BY month;",
+      "explanation": "Filter cancelled orders before grouping by month.",
+      "expected_columns": [
+        "month",
+        "revenue"
+      ],
+      "expected_rows": [
+        {
+          "month": "2025-01",
+          "revenue": 100.0
+        },
+        {
+          "month": "2025-02",
+          "revenue": 150.0
+        },
+        {
+          "month": "2025-03",
+          "revenue": 520.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Products never ordered",
+      "topic": "Subqueries",
+      "difficulty": "Medium",
+      "prompt": "Return products that do not appear in order items.",
+      "solution_sql": "SELECT p.name FROM products p WHERE NOT EXISTS(SELECT 1 FROM order_items i WHERE i.product_id=p.id) ORDER BY p.name;",
+      "explanation": "NOT EXISTS is an anti-join and avoids null-related NOT IN issues.",
+      "expected_columns": [
+        "name"
+      ],
+      "expected_rows": [],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Salary rank in department",
+      "topic": "Window functions · RANK",
+      "difficulty": "Hard",
+      "prompt": "Rank active employees by salary within each department, highest first.",
+      "solution_sql": "SELECT e.name,d.name AS department,e.salary,RANK() OVER(PARTITION BY d.id ORDER BY e.salary DESC) AS salary_rank FROM employees e JOIN departments d ON d.id=e.department_id WHERE e.active=1 ORDER BY department,salary_rank,e.name;",
+      "explanation": "PARTITION BY creates a separate ranking per department; ties share a rank.",
+      "expected_columns": [
+        "name",
+        "department",
+        "salary",
+        "salary_rank"
+      ],
+      "expected_rows": [
+        {
+          "name": "Arun",
+          "department": "Analytics",
+          "salary": 91000,
+          "salary_rank": 1
+        },
+        {
+          "name": "Mira",
+          "department": "Analytics",
+          "salary": 88000,
+          "salary_rank": 2
+        },
+        {
+          "name": "Ishan",
+          "department": "Analytics",
+          "salary": 72000,
+          "salary_rank": 3
+        },
+        {
+          "name": "Asha",
+          "department": "Engineering",
+          "salary": 120000,
+          "salary_rank": 1
+        },
+        {
+          "name": "Noah",
+          "department": "Engineering",
+          "salary": 95000,
+          "salary_rank": 2
+        },
+        {
+          "name": "Zoya",
+          "department": "People",
+          "salary": 80000,
+          "salary_rank": 1
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Second highest distinct salary",
+      "topic": "Subqueries",
+      "difficulty": "Medium",
+      "prompt": "Find the second-highest distinct employee salary.",
+      "solution_sql": "SELECT MAX(salary) AS second_highest FROM employees WHERE salary<(SELECT MAX(salary) FROM employees);",
+      "explanation": "The outer maximum is the next distinct salary below the overall maximum.",
+      "expected_columns": [
+        "second_highest"
+      ],
+      "expected_rows": [
+        {
+          "second_highest": 95000
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Customer lifetime spend",
+      "topic": "JOIN · SUM",
+      "difficulty": "Easy",
+      "prompt": "For each customer with completed orders, show their completed lifetime spend.",
+      "solution_sql": "SELECT c.name,ROUND(SUM(o.total),2) AS lifetime_spend FROM customers c JOIN orders o ON o.customer_id=c.id WHERE o.status='completed' GROUP BY c.id,c.name ORDER BY lifetime_spend DESC,c.name;",
+      "explanation": "Join, filter, then group by customer.",
+      "expected_columns": [
+        "name",
+        "lifetime_spend"
+      ],
+      "expected_rows": [
+        {
+          "name": "Dev",
+          "lifetime_spend": 300.0
+        },
+        {
+          "name": "Kavya",
+          "lifetime_spend": 250.0
+        },
+        {
+          "name": "Riya",
+          "lifetime_spend": 220.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Above-average products",
+      "topic": "CTEs",
+      "difficulty": "Medium",
+      "prompt": "Return products priced above the catalog average.",
+      "solution_sql": "WITH baseline AS(SELECT AVG(price) AS avg_price FROM products) SELECT p.name,p.price FROM products p CROSS JOIN baseline b WHERE p.price>b.avg_price ORDER BY p.price DESC;",
+      "explanation": "A CTE names the aggregate and makes the comparison clear.",
+      "expected_columns": [
+        "name",
+        "price"
+      ],
+      "expected_rows": [
+        {
+          "name": "Monitor",
+          "price": 220.0
+        },
+        {
+          "name": "Dock",
+          "price": 150.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Running customer order total",
+      "topic": "Window functions · SUM",
+      "difficulty": "Hard",
+      "prompt": "For each completed order, show customer, date, total, and cumulative total by date.",
+      "solution_sql": "SELECT customer_id,order_date,total,SUM(total) OVER(PARTITION BY customer_id ORDER BY order_date,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM orders WHERE status='completed' ORDER BY customer_id,order_date,id;",
+      "explanation": "A window SUM preserves rows while accumulating within each customer.",
+      "expected_columns": [
+        "customer_id",
+        "order_date",
+        "total",
+        "running_total"
+      ],
+      "expected_rows": [
+        {
+          "customer_id": 1,
+          "order_date": "2025-01-03",
+          "total": 100.0,
+          "running_total": 100.0
+        },
+        {
+          "customer_id": 1,
+          "order_date": "2025-02-10",
+          "total": 150.0,
+          "running_total": 250.0
+        },
+        {
+          "customer_id": 2,
+          "order_date": "2025-03-02",
+          "total": 300.0,
+          "running_total": 300.0
+        },
+        {
+          "customer_id": 3,
+          "order_date": "2025-03-01",
+          "total": 220.0,
+          "running_total": 220.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Departments without active staff",
+      "topic": "LEFT JOIN · HAVING",
+      "difficulty": "Medium",
+      "prompt": "List departments with zero active employees.",
+      "solution_sql": "SELECT d.name FROM departments d LEFT JOIN employees e ON e.department_id=d.id AND e.active=1 GROUP BY d.id,d.name HAVING COUNT(e.id)=0 ORDER BY d.name;",
+      "explanation": "Filter active staff in the join condition so empty departments remain.",
+      "expected_columns": [
+        "name"
+      ],
+      "expected_rows": [
+        {
+          "name": "Support"
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Top priced product per category",
+      "topic": "Window functions · ROW_NUMBER",
+      "difficulty": "Hard",
+      "prompt": "Return the most expensive product in each category; break ties by name.",
+      "solution_sql": "WITH ranked AS(SELECT name,category,price,ROW_NUMBER() OVER(PARTITION BY category ORDER BY price DESC,name) AS rn FROM products) SELECT category,name,price FROM ranked WHERE rn=1 ORDER BY category;",
+      "explanation": "ROW_NUMBER and a deterministic tie-break choose one row per group.",
+      "expected_columns": [
+        "category",
+        "name",
+        "price"
+      ],
+      "expected_rows": [
+        {
+          "category": "Accessories",
+          "name": "Dock",
+          "price": 150.0
+        },
+        {
+          "category": "Displays",
+          "name": "Monitor",
+          "price": 220.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Order count per status",
+      "topic": "GROUP BY · COUNT",
+      "difficulty": "Easy",
+      "prompt": "Count orders for every status.",
+      "solution_sql": "SELECT status,COUNT(*) AS order_count FROM orders GROUP BY status ORDER BY status;",
+      "explanation": "GROUP BY emits one row per distinct status.",
+      "expected_columns": [
+        "status",
+        "order_count"
+      ],
+      "expected_rows": [
+        {
+          "status": "cancelled",
+          "order_count": 1
+        },
+        {
+          "status": "completed",
+          "order_count": 4
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Employees hired in 2024",
+      "topic": "WHERE · Date ranges",
+      "difficulty": "Easy",
+      "prompt": "Show employees hired during 2024.",
+      "solution_sql": "SELECT name,hire_date FROM employees WHERE hire_date>='2024-01-01' AND hire_date<'2025-01-01' ORDER BY hire_date;",
+      "explanation": "A half-open date range works safely for dates and timestamps.",
+      "expected_columns": [
+        "name",
+        "hire_date"
+      ],
+      "expected_rows": [
+        {
+          "name": "Noah",
+          "hire_date": "2024-02-10"
+        },
+        {
+          "name": "Ishan",
+          "hire_date": "2024-04-20"
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Average score per course",
+      "topic": "JOIN · AVG",
+      "difficulty": "Easy",
+      "prompt": "Return each course and its average enrollment score rounded to one decimal.",
+      "solution_sql": "SELECT c.title,ROUND(AVG(e.score),1) AS average_score FROM courses c JOIN enrollments e ON e.course_id=c.id GROUP BY c.id,c.title ORDER BY c.id;",
+      "explanation": "Join course enrollments and aggregate scores.",
+      "expected_columns": [
+        "title",
+        "average_score"
+      ],
+      "expected_rows": [
+        {
+          "title": "SQL Foundations",
+          "average_score": 86.5
+        },
+        {
+          "title": "Algorithms",
+          "average_score": 83.0
+        },
+        {
+          "title": "Data Analytics",
+          "average_score": 86.7
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Employees above their team average",
+      "topic": "Correlated subquery",
+      "difficulty": "Hard",
+      "prompt": "Show active employees whose salary exceeds the active salary average of their department.",
+      "solution_sql": "SELECT e.name,e.salary,e.department_id FROM employees e WHERE e.active=1 AND e.salary>(SELECT AVG(x.salary) FROM employees x WHERE x.department_id=e.department_id AND x.active=1) ORDER BY e.department_id,e.salary DESC;",
+      "explanation": "The inner query correlates to each employee department.",
+      "expected_columns": [
+        "name",
+        "salary",
+        "department_id"
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "salary": 120000,
+          "department_id": 1
+        },
+        {
+          "name": "Arun",
+          "salary": 91000,
+          "department_id": 2
+        },
+        {
+          "name": "Mira",
+          "salary": 88000,
+          "department_id": 2
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Latest order per customer",
+      "topic": "CTE · ROW_NUMBER",
+      "difficulty": "Medium",
+      "prompt": "Return the latest order per customer; break same-date ties by highest id.",
+      "solution_sql": "WITH ranked AS(SELECT id,customer_id,order_date,total,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date DESC,id DESC) AS rn FROM orders) SELECT customer_id,id AS order_id,order_date,total FROM ranked WHERE rn=1 ORDER BY customer_id;",
+      "explanation": "Rank each customer’s orders newest first, then select rank one.",
+      "expected_columns": [
+        "customer_id",
+        "order_id",
+        "order_date",
+        "total"
+      ],
+      "expected_rows": [
+        {
+          "customer_id": 1,
+          "order_id": 2,
+          "order_date": "2025-02-10",
+          "total": 150.0
+        },
+        {
+          "customer_id": 2,
+          "order_id": 5,
+          "order_date": "2025-03-02",
+          "total": 300.0
+        },
+        {
+          "customer_id": 3,
+          "order_id": 4,
+          "order_date": "2025-03-01",
+          "total": 220.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Employees without a manager",
+      "topic": "NULL handling",
+      "difficulty": "Easy",
+      "prompt": "List names of employees without a manager.",
+      "solution_sql": "SELECT name FROM employees WHERE manager_id IS NULL ORDER BY name;",
+      "explanation": "Use IS NULL, not = NULL.",
+      "expected_columns": [
+        "name"
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha"
+        },
+        {
+          "name": "Mira"
+        },
+        {
+          "name": "Zoya"
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Conditional order counts",
+      "topic": "CASE · Aggregate",
+      "difficulty": "Medium",
+      "prompt": "Return completed and cancelled order counts as separate columns in one row.",
+      "solution_sql": "SELECT SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS completed,SUM(CASE WHEN status='cancelled' THEN 1 ELSE 0 END) AS cancelled FROM orders;",
+      "explanation": "Conditional aggregation lets one grouped scan produce multiple metrics.",
+      "expected_columns": [
+        "completed",
+        "cancelled"
+      ],
+      "expected_rows": [
+        {
+          "completed": 4,
+          "cancelled": 1
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Rank courses by enrollment",
+      "topic": "Window functions · DENSE_RANK",
+      "difficulty": "Hard",
+      "prompt": "Rank courses by learner count, preserving ties. Include courses with no learners.",
+      "solution_sql": "WITH counts AS(SELECT c.id,c.title,COUNT(e.id) AS learners FROM courses c LEFT JOIN enrollments e ON e.course_id=c.id GROUP BY c.id,c.title) SELECT title,learners,DENSE_RANK() OVER(ORDER BY learners DESC) AS enrollment_rank FROM counts ORDER BY enrollment_rank,title;",
+      "explanation": "DENSE_RANK preserves ties without gaps.",
+      "expected_columns": [
+        "title",
+        "learners",
+        "enrollment_rank"
+      ],
+      "expected_rows": [
+        {
+          "title": "Data Analytics",
+          "learners": 3,
+          "enrollment_rank": 1
+        },
+        {
+          "title": "Algorithms",
+          "learners": 2,
+          "enrollment_rank": 2
+        },
+        {
+          "title": "SQL Foundations",
+          "learners": 2,
+          "enrollment_rank": 2
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Products in inclusive price range",
+      "topic": "WHERE · BETWEEN",
+      "difficulty": "Easy",
+      "prompt": "Return products priced inclusively from 50 through 200.",
+      "solution_sql": "SELECT name,price FROM products WHERE price BETWEEN 50 AND 200 ORDER BY price,name;",
+      "explanation": "BETWEEN includes both endpoints.",
+      "expected_columns": [
+        "name",
+        "price"
+      ],
+      "expected_rows": [
+        {
+          "name": "Keyboard",
+          "price": 75.0
+        },
+        {
+          "name": "Webcam",
+          "price": 95.0
+        },
+        {
+          "name": "Dock",
+          "price": 150.0
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Product revenue share",
+      "topic": "CTE · Window aggregate",
+      "difficulty": "Hard",
+      "prompt": "For products in completed orders, show their share of completed line-item revenue as a percentage.",
+      "solution_sql": "WITH revenue AS(SELECT p.id,p.name,SUM(i.quantity*i.unit_price) AS amount FROM order_items i JOIN products p ON p.id=i.product_id JOIN orders o ON o.id=i.order_id WHERE o.status='completed' GROUP BY p.id,p.name) SELECT name,ROUND(100.0*amount/SUM(amount) OVER(),2) AS revenue_percent FROM revenue ORDER BY revenue_percent DESC,name;",
+      "explanation": "First aggregate product revenue, then divide by the window total.",
+      "expected_columns": [
+        "name",
+        "revenue_percent"
+      ],
+      "expected_rows": [
+        {
+          "name": "Monitor",
+          "revenue_percent": 57.14
+        },
+        {
+          "name": "Dock",
+          "revenue_percent": 19.48
+        },
+        {
+          "name": "Webcam",
+          "revenue_percent": 10.39
+        },
+        {
+          "name": "Keyboard",
+          "revenue_percent": 9.74
+        },
+        {
+          "name": "Mouse",
+          "revenue_percent": 3.25
+        }
+      ],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Employees with duplicate emails",
+      "topic": "HAVING · Data quality",
+      "difficulty": "Medium",
+      "prompt": "Return email values used by more than one employee.",
+      "solution_sql": "SELECT email,COUNT(*) AS uses FROM employees GROUP BY email HAVING COUNT(*)>1 ORDER BY email;",
+      "explanation": "HAVING filters duplicate groups after counting.",
+      "expected_columns": [
+        "email",
+        "uses"
+      ],
+      "expected_rows": [],
+      "tables": [
+        "employees",
+        "departments",
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "courses",
+        "enrollments"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "name": "candidates",
+      "columns": [
+        "name TEXT",
+        "department TEXT",
+        "score INTEGER"
+      ]
+    },
+    {
+      "name": "courses",
+      "columns": [
+        "id INTEGER",
+        "title TEXT"
+      ]
+    },
+    {
+      "name": "customers",
+      "columns": [
+        "id INTEGER",
+        "name TEXT",
+        "city TEXT"
+      ]
+    },
+    {
+      "name": "departments",
+      "columns": [
+        "id INTEGER",
+        "name TEXT"
+      ]
+    },
+    {
+      "name": "employees",
+      "columns": [
+        "id INTEGER",
+        "name TEXT",
+        "department_id INTEGER",
+        "salary INTEGER",
+        "hire_date TEXT",
+        "manager_id INTEGER",
+        "active INTEGER",
+        "email TEXT"
+      ]
+    },
+    {
+      "name": "enrollments",
+      "columns": [
+        "id INTEGER",
+        "course_id INTEGER",
+        "student TEXT",
+        "score REAL"
+      ]
+    },
+    {
+      "name": "order_items",
+      "columns": [
+        "id INTEGER",
+        "order_id INTEGER",
+        "product_id INTEGER",
+        "quantity INTEGER",
+        "unit_price REAL"
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        "id INTEGER",
+        "customer_id INTEGER",
+        "order_date TEXT",
+        "status TEXT",
+        "total REAL"
+      ]
+    },
+    {
+      "name": "products",
+      "columns": [
+        "id INTEGER",
+        "name TEXT",
+        "category TEXT",
+        "price REAL"
+      ]
+    }
+  ]
+}

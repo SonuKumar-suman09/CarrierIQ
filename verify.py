@@ -59,6 +59,20 @@ def main():
             handled_actions=set(re.findall(r"action==='([^']+)'",js))
             checks.append(('Every navigation destination and delegated action is wired',nav_pages<=render_pages and actions<=handled_actions and "closest('[data-page]')" in js and "closest('[data-go]')" in js and "closest('[data-action]')" in js and 'data-page="dashboard"' in html and 'href="/"' in html))
             checks.append(('Create-account button opens a live registration form', 'data-action="auth"' in js and "if(action==='auth')return authPrompt()" in js and 'id="auth-form"' in html and "addEventListener('submit',submitAuth)" in js and "api(mode==='register'?'/register':'/login'" in js))
+            coding_catalog=request('/api/coding/problems')[1]
+            sql_catalog=request('/api/sql/problems')[1]
+            coding_topics=' '.join(p['topic'] for p in coding_catalog['items']).lower()
+            checks.append(('36 DSA compiler problems cover requested topic families with hidden tests server-side',len(coding_catalog['items'])>=36 and all(p.get('samples') and p.get('constraints') and 'tests' not in p for p in coding_catalog['items']) and all(term in coding_topics for term in ['array','string','searching','sorting','recursion','linked list','stack','queue','tree','graph','dynamic programming'])))
+            checks.append(('Compiler input validates languages and challenge ids before execution',request('/api/coding/run',{'problem_id':1,'language':'javascript','source_code':'print(1)'})[0]==400 and request('/api/coding/run',{'problem_id':9999,'language':'python','source_code':'print(1)','submit':True})[0]==404 and server.judge_status(6)=='Compilation Error' and server.judge_status(5)=='Time Limit Exceeded'))
+            sql_topics=' '.join(p['topic'] for p in sql_catalog['items']).lower()
+            checks.append(('SQL exercise bank includes joins, grouping, subqueries, CTEs and window functions',len(sql_catalog['items'])>=20 and {'employees','departments','orders','products'}<=set(t['name'] for t in sql_catalog['tables']) and all(term in sql_topics for term in ['group by','join','subqueries','ctes','window'])))
+            checks.append(('AI hint endpoint labels curated fallback when no AI key is configured',request('/api/coding/hint',{'problem_id':1,'step':0})[1]['source']=='curated'))
+            companies=request('/api/companies')[1]['items']; required_companies={'TCS','Infosys','Wipro','Accenture','Cognizant','Capgemini','IBM','Tech Mahindra','HCL','Deloitte','Amazon','Microsoft','Google','Oracle'}
+            checks.append(('All 14 company profiles are searchable and available',required_companies<={c['name'] for c in companies} and bool(request('/api/companies?search=Cloud')[1]['items'])))
+            company_profile=request('/api/companies/1')[1]
+            checks.append(('Company profile includes categories, role focus and a mock test',len(company_profile['mock_test'])==5 and {'Aptitude','Logical reasoning','Verbal ability','Technical MCQ','Coding','SQL','Technical interview','HR interview'}<={q['category'] for q in company_profile['questions']} and 'verified previous' in company_profile['provenance']))
+            guest_mock=request('/api/companies/mock-submit',{'company_id':1,'answers':{q['id']:q['answer'] for q in company_profile['mock_test']}})
+            checks.append(('Guest company mock test is graded without saving',guest_mock[0]==200 and guest_mock[1]['score']==5 and not guest_mock[1]['saved']))
             checks.append(('Guest navigation stays open and interview room has real browser media controls', "if(!state.user&&state.page" not in js and 'id="start-interview"' in js and 'navigator.mediaDevices?.getUserMedia' in js and 'SpeechRecognition' in js and 'speechSynthesis.speak' in js and 'stopInterviewMedia' in js))
             guest_q=json.loads(server.QUESTIONS_PATH.read_text(encoding='utf-8'))[0]
             guest_resume=request('/api/resume/analyze',{'text':'Taylor Morgan\nEDUCATION\nB.Tech Computer Science\nPROJECTS\nCreated a Python campus app using SQL and React with measurable user feedback.'})
@@ -97,6 +111,15 @@ def main():
             sql=request('/api/sql/execute',{'query':'SELECT department, COUNT(*) AS n FROM candidates GROUP BY department'},token)
             checks.append(('SQL executes against sample data',sql[0]==200 and sql[1]['row_count']>0))
             checks.append(('SQL write blocked',request('/api/sql/execute',{'query':'DELETE FROM candidates'},token)[0]==400))
+            sql_expected=request('/api/sql/execute',{'problem_id':1,'query':server.read_json(server.SQL_PATH)['questions'][0]['solution_sql'],'submit':True},token)
+            checks.append(('SQL check compares actual SQLite rows and records private history',sql_expected[0]==200 and sql_expected[1]['status']=='Accepted' and len(request('/api/sql/history',token=token)[1]['items'])>=1))
+            sql_error=request('/api/sql/execute',{'problem_id':1,'query':'SELEC broken','submit':True},token)
+            checks.append(('SQL syntax errors are returned by SQLite and saved in history',sql_error[0]==400 and request('/api/sql/history',token=token)[1]['items'][0]['status']=='Error'))
+            sql_solutions=server.read_json(server.SQL_PATH)['questions']
+            sql_solution_results=[request('/api/sql/execute',{'problem_id':q['id'],'query':q['solution_sql'],'submit':True},token) for q in sql_solutions]
+            checks.append(('All 23 SQL reference queries execute and match actual SQLite output',len(sql_solution_results)==23 and all(status==200 and response.get('status')=='Accepted' for status,response in sql_solution_results)))
+            mock_auth=request('/api/companies/mock-submit',{'company_id':1,'answers':{q['id']:q['answer'] for q in company_profile['mock_test']}},token)
+            checks.append(('Signed-in company mock test saves account history',mock_auth[0]==200 and mock_auth[1]['saved'] and len(request('/api/companies/mock-history',token=token)[1]['items'])==1))
             last=None
             for kind,typ in [('Aptitude','aptitude'),('SQL','sql'),('Technical','technical')]:
                 questions=[x for x in bank if x['type']==typ][:10]

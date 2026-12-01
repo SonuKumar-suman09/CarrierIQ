@@ -1,0 +1,1550 @@
+[
+  {
+    "id": 1,
+    "title": "Two Sum",
+    "topic": "Arrays · Hash map",
+    "difficulty": "Easy",
+    "statement": "Given an integer array and target, print the zero-based indices of two distinct values that add to target. Exactly one pair exists.",
+    "constraints": [
+      "2 ≤ n ≤ 100,000",
+      "-10⁹ ≤ values,target ≤ 10⁹"
+    ],
+    "input_format": "First line n; second line n integers; third line target.",
+    "output_format": "Two zero-based indices in increasing encounter order.",
+    "samples": [
+      {
+        "input": "4\n2 7 11 15\n9\n",
+        "output": "0 1"
+      }
+    ],
+    "tests": [
+      {
+        "input": "4\n2 7 11 15\n9\n",
+        "expected": "0 1"
+      },
+      {
+        "input": "3\n3 2 4\n6\n",
+        "expected": "1 2"
+      },
+      {
+        "input": "4\n3 3 5 8\n6\n",
+        "expected": "0 1"
+      }
+    ],
+    "hints": [
+      "A brute force search checks every pair.",
+      "For each value, ask whether its complement has appeared already.",
+      "Store each seen value with its index in a hash map."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft",
+      "TCS"
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Maximum Subarray Sum",
+    "topic": "Arrays · Kadane",
+    "difficulty": "Medium",
+    "statement": "Find the largest sum among all non-empty contiguous subarrays.",
+    "constraints": [
+      "1 ≤ n ≤ 200,000",
+      "-10⁹ ≤ a[i] ≤ 10⁹"
+    ],
+    "input_format": "First line n, second line n integers.",
+    "output_format": "One integer: the maximum subarray sum.",
+    "samples": [
+      {
+        "input": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+        "output": "6"
+      }
+    ],
+    "tests": [
+      {
+        "input": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+        "expected": "6"
+      },
+      {
+        "input": "5\n-8 -3 -6 -2 -5\n",
+        "expected": "-2"
+      },
+      {
+        "input": "4\n5 4 -1 7\n",
+        "expected": "15"
+      }
+    ],
+    "hints": [
+      "The best subarray ending here either starts here or extends the previous one.",
+      "Track a running ending-here sum and the best seen.",
+      "This is Kadane’s algorithm and uses O(n) time."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google"
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Binary Search",
+    "topic": "Searching · Binary search",
+    "difficulty": "Easy",
+    "statement": "Given a sorted array of distinct integers and a target, return its index or -1 if it is absent.",
+    "constraints": [
+      "1 ≤ n ≤ 1,000,000",
+      "Array is strictly increasing"
+    ],
+    "input_format": "First line n; second line n sorted integers; third line target.",
+    "output_format": "One integer: target index, or -1.",
+    "samples": [
+      {
+        "input": "6\n-4 0 3 8 12 19\n8\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "6\n-4 0 3 8 12 19\n8\n",
+        "expected": "3"
+      },
+      {
+        "input": "5\n1 2 3 4 5\n0\n",
+        "expected": "-1"
+      },
+      {
+        "input": "1\n7\n7\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "Maintain a search interval rather than checking every element.",
+      "Compare the middle value with the target.",
+      "Move one boundary each iteration; ensure the interval shrinks."
+    ],
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Google",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Rotate Array Right",
+    "topic": "Arrays · In-place patterns",
+    "difficulty": "Medium",
+    "statement": "Rotate an array to the right by k positions. Print the resulting sequence.",
+    "constraints": [
+      "1 ≤ n ≤ 200,000",
+      "0 ≤ k ≤ 10⁹"
+    ],
+    "input_format": "First line n and k; second line n integers.",
+    "output_format": "The rotated array as space-separated integers.",
+    "samples": [
+      {
+        "input": "7 3\n1 2 3 4 5 6 7\n",
+        "output": "5 6 7 1 2 3 4"
+      }
+    ],
+    "tests": [
+      {
+        "input": "7 3\n1 2 3 4 5 6 7\n",
+        "expected": "5 6 7 1 2 3 4"
+      },
+      {
+        "input": "4 0\n-1 0 8 5\n",
+        "expected": "-1 0 8 5"
+      },
+      {
+        "input": "5 12\n1 2 3 4 5\n",
+        "expected": "4 5 1 2 3"
+      }
+    ],
+    "hints": [
+      "Rotating n times is the same as rotating n mod n times.",
+      "Split the array at n-k.",
+      "A reversal-based method uses O(1) extra space."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Accenture"
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Merge Intervals",
+    "topic": "Sorting · Intervals",
+    "difficulty": "Medium",
+    "statement": "Merge all overlapping closed intervals and print the merged intervals in ascending order.",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "-10⁹ ≤ start ≤ end ≤ 10⁹"
+    ],
+    "input_format": "First line n; next n lines each contain start and end.",
+    "output_format": "One merged interval per line as start end.",
+    "samples": [
+      {
+        "input": "4\n1 3\n2 6\n8 10\n15 18\n",
+        "output": "1 6\n8 10\n15 18"
+      }
+    ],
+    "tests": [
+      {
+        "input": "4\n1 3\n2 6\n8 10\n15 18\n",
+        "expected": "1 6\n8 10\n15 18"
+      },
+      {
+        "input": "3\n1 4\n4 5\n7 9\n",
+        "expected": "1 5\n7 9"
+      },
+      {
+        "input": "1\n-2 2\n",
+        "expected": "-2 2"
+      }
+    ],
+    "hints": [
+      "Intervals must be processed by start time.",
+      "Compare each next start with the current merged end.",
+      "Touching closed intervals overlap."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Longest Substring Without Repeats",
+    "topic": "Strings · Sliding window",
+    "difficulty": "Medium",
+    "statement": "Return the length of the longest substring containing no repeated characters. Input contains one line.",
+    "constraints": [
+      "0 ≤ string length ≤ 200,000",
+      "Input contains visible ASCII characters"
+    ],
+    "input_format": "One line containing the string (possibly empty).",
+    "output_format": "One integer: maximum length.",
+    "samples": [
+      {
+        "input": "abcabcbb\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "abcabcbb\n",
+        "expected": "3"
+      },
+      {
+        "input": "bbbbb\n",
+        "expected": "1"
+      },
+      {
+        "input": "pwwkew\n",
+        "expected": "3"
+      },
+      {
+        "input": "\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "Keep a window whose characters are unique.",
+      "When a repeated character appears, move the left boundary past its previous index.",
+      "Use a map of last-seen positions for O(n)."
+    ],
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Valid Parentheses",
+    "topic": "Stack · Strings",
+    "difficulty": "Easy",
+    "statement": "Determine whether a string containing only (), [], and {} is properly balanced and nested. Print true or false.",
+    "constraints": [
+      "1 ≤ string length ≤ 100,000"
+    ],
+    "input_format": "One line containing the bracket string.",
+    "output_format": "Print true if valid, otherwise false.",
+    "samples": [
+      {
+        "input": "{[()]}\n",
+        "output": "true"
+      }
+    ],
+    "tests": [
+      {
+        "input": "{[()]}\n",
+        "expected": "true"
+      },
+      {
+        "input": "([)]\n",
+        "expected": "false"
+      },
+      {
+        "input": "]\n",
+        "expected": "false"
+      },
+      {
+        "input": "()[]{}\n",
+        "expected": "true"
+      }
+    ],
+    "hints": [
+      "Opening brackets create an obligation to close the same type.",
+      "A last-in-first-out structure matches nested pairs.",
+      "Reject a closing bracket when the stack top does not match."
+    ],
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Accenture",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Reverse a Linked List",
+    "topic": "Linked lists · Pointers",
+    "difficulty": "Easy",
+    "statement": "Reverse the node order of a singly linked list and print its values.",
+    "constraints": [
+      "0 ≤ n ≤ 200,000"
+    ],
+    "input_format": "First line n; second line n node values.",
+    "output_format": "The reversed values as space-separated integers; print a blank line if n=0.",
+    "samples": [
+      {
+        "input": "5\n1 2 3 4 5\n",
+        "output": "5 4 3 2 1"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5\n1 2 3 4 5\n",
+        "expected": "5 4 3 2 1"
+      },
+      {
+        "input": "1\n42\n",
+        "expected": "42"
+      },
+      {
+        "input": "0\n\n",
+        "expected": ""
+      }
+    ],
+    "hints": [
+      "Save the next node before changing a link.",
+      "Walk once while redirecting each next pointer.",
+      "Track previous, current, and next for O(1) extra space."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google"
+    ]
+  },
+  {
+    "id": 9,
+    "title": "Queue with Two Stacks",
+    "topic": "Queue · Stack",
+    "difficulty": "Medium",
+    "statement": "Process q commands. ENQUEUE x adds x; DEQUEUE removes and prints the front value. Inputs guarantee dequeue is valid.",
+    "constraints": [
+      "1 ≤ q ≤ 200,000",
+      "-10⁹ ≤ x ≤ 10⁹"
+    ],
+    "input_format": "First line q, followed by q lines: ENQUEUE x or DEQUEUE.",
+    "output_format": "One removed value per DEQUEUE command, each on its own line.",
+    "samples": [
+      {
+        "input": "5\nENQUEUE 4\nENQUEUE 7\nDEQUEUE\nENQUEUE 9\nDEQUEUE\n",
+        "output": "4\n7"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5\nENQUEUE 4\nENQUEUE 7\nDEQUEUE\nENQUEUE 9\nDEQUEUE\n",
+        "expected": "4\n7"
+      },
+      {
+        "input": "4\nENQUEUE -2\nDEQUEUE\nENQUEUE 5\nDEQUEUE\n",
+        "expected": "-2\n5"
+      }
+    ],
+    "hints": [
+      "A queue is FIFO while a stack is LIFO.",
+      "Use one stack to accept items and another to serve removals.",
+      "Transfer only when the output stack is empty."
+    ],
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Accenture"
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Tree Level Order Traversal",
+    "topic": "Trees · BFS",
+    "difficulty": "Medium",
+    "statement": "A binary tree is given in level-order with -1 representing a missing child. Print its level-order values.",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "The first value is not -1"
+    ],
+    "input_format": "First line n; second line n level-order tokens (integers or -1).",
+    "output_format": "Reachable node values in breadth-first order, space-separated.",
+    "samples": [
+      {
+        "input": "7\n1 2 3 4 5 -1 6\n",
+        "output": "1 2 3 4 5 6"
+      }
+    ],
+    "tests": [
+      {
+        "input": "7\n1 2 3 4 5 -1 6\n",
+        "expected": "1 2 3 4 5 6"
+      },
+      {
+        "input": "1\n9\n",
+        "expected": "9"
+      },
+      {
+        "input": "7\n1 -1 2 -1 -1 -1 3\n",
+        "expected": "1 2 3"
+      }
+    ],
+    "hints": [
+      "Store nodes in an array and derive child indices using 2*i+1 and 2*i+2.",
+      "Use a queue to visit parents before children.",
+      "Ignore -1 child placeholders."
+    ],
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Shortest Path in an Unweighted Graph",
+    "topic": "Graphs · BFS",
+    "difficulty": "Medium",
+    "statement": "Find the minimum number of edges between source and target in an undirected graph. Print -1 if unreachable.",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "0 ≤ m ≤ 200,000",
+      "Vertices are numbered 0 to n-1"
+    ],
+    "input_format": "First line n m; next m lines edges u v; last line source target.",
+    "output_format": "One integer: shortest edge distance, or -1.",
+    "samples": [
+      {
+        "input": "5 5\n0 1\n0 2\n1 3\n2 3\n3 4\n0 4\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5 5\n0 1\n0 2\n1 3\n2 3\n3 4\n0 4\n",
+        "expected": "3"
+      },
+      {
+        "input": "4 2\n0 1\n2 3\n0 3\n",
+        "expected": "-1"
+      },
+      {
+        "input": "1 0\n0 0\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "Build adjacency lists for the undirected edges.",
+      "BFS explores all vertices one distance layer at a time.",
+      "Mark a vertex when enqueued to avoid duplicate work."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Number of Islands",
+    "topic": "Graphs · Grid DFS/BFS",
+    "difficulty": "Medium",
+    "statement": "Count connected groups of 1s in a grid. Connectivity is four-directional.",
+    "constraints": [
+      "1 ≤ rows, cols ≤ 300",
+      "Grid cells are 0 or 1"
+    ],
+    "input_format": "First line rows cols, followed by rows strings of 0/1.",
+    "output_format": "One integer: number of islands.",
+    "samples": [
+      {
+        "input": "4 5\n11000\n11010\n00100\n00011\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "4 5\n11000\n11010\n00100\n00011\n",
+        "expected": "3"
+      },
+      {
+        "input": "2 3\n000\n000\n",
+        "expected": "0"
+      },
+      {
+        "input": "1 4\n1111\n",
+        "expected": "1"
+      }
+    ],
+    "hints": [
+      "Every unvisited land cell starts one new island.",
+      "Flood-fill its four-directional neighbors.",
+      "Mark cells when visited so each is processed once."
+    ],
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Coin Change – Minimum Coins",
+    "topic": "Dynamic programming · Unbounded choices",
+    "difficulty": "Medium",
+    "statement": "Given coin denominations and an amount, print the fewest coins needed to make the amount, or -1 if impossible. Each denomination can be reused.",
+    "constraints": [
+      "1 ≤ n ≤ 100",
+      "1 ≤ coin ≤ 10,000",
+      "0 ≤ amount ≤ 100,000"
+    ],
+    "input_format": "First line n amount; second line n denominations.",
+    "output_format": "One integer: minimum number of coins, or -1.",
+    "samples": [
+      {
+        "input": "3 11\n1 2 5\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "3 11\n1 2 5\n",
+        "expected": "3"
+      },
+      {
+        "input": "2 3\n2 4\n",
+        "expected": "-1"
+      },
+      {
+        "input": "1 0\n7\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "Let dp[x] be the best answer for amount x.",
+      "For every amount, try using each coin as its last coin.",
+      "Initialize unreachable states to an infinity larger than amount."
+    ],
+    "companies": [
+      "Google",
+      "Microsoft",
+      "Amazon"
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Climbing Stairs",
+    "topic": "Dynamic programming · Fibonacci",
+    "difficulty": "Easy",
+    "statement": "You may climb 1 or 2 stairs at a time. Count the distinct ways to reach stair n.",
+    "constraints": [
+      "0 ≤ n ≤ 90"
+    ],
+    "input_format": "One integer n.",
+    "output_format": "The number of distinct ways as an integer.",
+    "samples": [
+      {
+        "input": "5\n",
+        "output": "8"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5\n",
+        "expected": "8"
+      },
+      {
+        "input": "0\n",
+        "expected": "1"
+      },
+      {
+        "input": "1\n",
+        "expected": "1"
+      },
+      {
+        "input": "10\n",
+        "expected": "89"
+      }
+    ],
+    "hints": [
+      "The final move comes from stair n-1 or n-2.",
+      "This gives a Fibonacci recurrence.",
+      "Only the previous two values are needed."
+    ],
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Accenture"
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Evaluate Reverse Polish Notation",
+    "topic": "Stack · Expression evaluation",
+    "difficulty": "Medium",
+    "statement": "Evaluate an expression in reverse Polish notation using integer division truncated toward zero. Tokens are integers or + - * /.",
+    "constraints": [
+      "1 ≤ tokens ≤ 10,000",
+      "Intermediate results fit in signed 32-bit integer"
+    ],
+    "input_format": "First line n, second line n space-separated tokens.",
+    "output_format": "One integer result.",
+    "samples": [
+      {
+        "input": "5\n2 1 + 3 *\n",
+        "output": "9"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5\n2 1 + 3 *\n",
+        "expected": "9"
+      },
+      {
+        "input": "5\n7 2 / 3 -\n",
+        "expected": "0"
+      },
+      {
+        "input": "6\n4 13 5 / +\n",
+        "expected": "6"
+      }
+    ],
+    "hints": [
+      "Numbers wait until an operator consumes them.",
+      "For a binary operator, pop right operand first, then left.",
+      "Beware integer division rounding toward zero for negative values."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google"
+    ]
+  },
+  {
+    "id": 16,
+    "title": "Longest Common Subsequence",
+    "topic": "Dynamic programming · Strings",
+    "difficulty": "Hard",
+    "statement": "Find the length of the longest subsequence common to two strings. A subsequence may skip characters but cannot reorder them.",
+    "constraints": [
+      "0 ≤ lengths ≤ 2,000",
+      "Strings contain lowercase English letters"
+    ],
+    "input_format": "Two lines, one string per line.",
+    "output_format": "One integer: LCS length.",
+    "samples": [
+      {
+        "input": "abcde\nace\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "abcde\nace\n",
+        "expected": "3"
+      },
+      {
+        "input": "abc\nabc\n",
+        "expected": "3"
+      },
+      {
+        "input": "abc\ndef\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "Compare the final characters of prefixes of both strings.",
+      "When equal, extend the answer for both shorter prefixes.",
+      "Otherwise take the better result from dropping one final character."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 17,
+    "title": "First and Last Position",
+    "topic": "Searching · Binary search",
+    "difficulty": "Medium",
+    "statement": "In a sorted array with duplicates, find the first and last positions of target. Return -1 -1 when absent.",
+    "constraints": [
+      "1 ≤ n ≤ 200,000",
+      "Array is non-decreasing"
+    ],
+    "input_format": "First line n; second line n values; third line target.",
+    "output_format": "First and last zero-based indices.",
+    "samples": [
+      {
+        "input": "6\n5 7 7 8 8 10\n8\n",
+        "output": "3 4"
+      }
+    ],
+    "tests": [
+      {
+        "input": "6\n5 7 7 8 8 10\n8\n",
+        "expected": "3 4"
+      },
+      {
+        "input": "6\n5 7 7 8 8 10\n6\n",
+        "expected": "-1 -1"
+      },
+      {
+        "input": "1\n2\n2\n",
+        "expected": "0 0"
+      }
+    ],
+    "hints": [
+      "Two linear scans are simple but not optimal.",
+      "Use lower-bound and upper-bound binary searches.",
+      "Each boundary can be found in O(log n)."
+    ],
+    "companies": [
+      "Google",
+      "Microsoft",
+      "Amazon"
+    ]
+  },
+  {
+    "id": 18,
+    "title": "Sort 0s, 1s, and 2s",
+    "topic": "Sorting · Dutch national flag",
+    "difficulty": "Medium",
+    "statement": "Sort an array containing only 0, 1, and 2 in-place and print it.",
+    "constraints": [
+      "1 ≤ n ≤ 200,000"
+    ],
+    "input_format": "First line n; second line n values, each 0, 1, or 2.",
+    "output_format": "Sorted values as space-separated integers.",
+    "samples": [
+      {
+        "input": "6\n2 0 2 1 1 0\n",
+        "output": "0 0 1 1 2 2"
+      }
+    ],
+    "tests": [
+      {
+        "input": "6\n2 0 2 1 1 0\n",
+        "expected": "0 0 1 1 2 2"
+      },
+      {
+        "input": "3\n2 2 0\n",
+        "expected": "0 2 2"
+      },
+      {
+        "input": "1\n1\n",
+        "expected": "1"
+      }
+    ],
+    "hints": [
+      "Keep regions for values below, equal to, and above 1.",
+      "Use low, current, and high pointers.",
+      "When swapping with high, inspect the current position again."
+    ],
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Wipro"
+    ]
+  },
+  {
+    "id": 19,
+    "title": "Top K Frequent Elements",
+    "topic": "Hashing · Heap",
+    "difficulty": "Medium",
+    "statement": "Print the k most frequent values ordered by descending frequency, then ascending numeric value for ties.",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "1 ≤ k ≤ number of distinct values"
+    ],
+    "input_format": "First line n k; second line n integers.",
+    "output_format": "k values in the required order.",
+    "samples": [
+      {
+        "input": "6 2\n1 1 1 2 2 3\n",
+        "output": "1 2"
+      }
+    ],
+    "tests": [
+      {
+        "input": "6 2\n1 1 1 2 2 3\n",
+        "expected": "1 2"
+      },
+      {
+        "input": "5 2\n4 4 2 2 9\n",
+        "expected": "2 4"
+      },
+      {
+        "input": "4 1\n7 8 8 9\n",
+        "expected": "8"
+      }
+    ],
+    "hints": [
+      "Count each value first.",
+      "Sort by frequency descending and value ascending.",
+      "A heap or bucket strategy can improve beyond a full sort."
+    ],
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Greatest Common Divisor",
+    "topic": "Recursion · Euclidean algorithm",
+    "difficulty": "Easy",
+    "statement": "Compute the greatest common divisor of two non-negative integers using the Euclidean recurrence.",
+    "constraints": [
+      "0 ≤ a,b ≤ 10¹⁸",
+      "At least one of a and b is positive"
+    ],
+    "input_format": "Two integers a and b.",
+    "output_format": "One integer: gcd(a,b).",
+    "samples": [
+      {
+        "input": "48 18\n",
+        "output": "6"
+      }
+    ],
+    "tests": [
+      {
+        "input": "48 18\n",
+        "expected": "6"
+      },
+      {
+        "input": "7 0\n",
+        "expected": "7"
+      },
+      {
+        "input": "270 192\n",
+        "expected": "6"
+      }
+    ],
+    "hints": [
+      "The common divisors of a and b are the same as those of b and a mod b.",
+      "Repeat until the remainder becomes zero.",
+      "The final nonzero value is the gcd."
+    ],
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Accenture"
+    ]
+  },
+  {
+    "id": 21,
+    "title": "Maximum Depth of a Binary Tree",
+    "topic": "Trees · DFS",
+    "difficulty": "Easy",
+    "statement": "Given level-order values with -1 for missing nodes, compute the tree height in nodes.",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "The first value is not -1"
+    ],
+    "input_format": "First line n; second line n level-order values, -1 means null.",
+    "output_format": "One integer: maximum depth.",
+    "samples": [
+      {
+        "input": "7\n3 9 20 -1 -1 15 7\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "7\n3 9 20 -1 -1 15 7\n",
+        "expected": "3"
+      },
+      {
+        "input": "1\n1\n",
+        "expected": "1"
+      },
+      {
+        "input": "7\n1 -1 2 -1 -1 -1 3\n",
+        "expected": "3"
+      }
+    ],
+    "hints": [
+      "A leaf has depth one.",
+      "The depth of a node is one plus the greater child depth.",
+      "Build children using complete-array level-order indices."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google"
+    ]
+  },
+  {
+    "id": 22,
+    "title": "Search in Rotated Sorted Array",
+    "topic": "Searching · Binary search",
+    "difficulty": "Medium",
+    "statement": "Search a distinct-value sorted array rotated at an unknown pivot. Return target index or -1 in O(log n).",
+    "constraints": [
+      "1 ≤ n ≤ 200,000",
+      "All values are distinct"
+    ],
+    "input_format": "First line n; second line n rotated values; third line target.",
+    "output_format": "One integer index, or -1.",
+    "samples": [
+      {
+        "input": "7\n4 5 6 7 0 1 2\n0\n",
+        "output": "4"
+      }
+    ],
+    "tests": [
+      {
+        "input": "7\n4 5 6 7 0 1 2\n0\n",
+        "expected": "4"
+      },
+      {
+        "input": "7\n4 5 6 7 0 1 2\n3\n",
+        "expected": "-1"
+      },
+      {
+        "input": "1\n8\n8\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "At least one half of the current interval is sorted.",
+      "Check whether target lies inside that half.",
+      "Discard the half that cannot contain the target."
+    ],
+    "companies": [
+      "Google",
+      "Microsoft",
+      "Amazon"
+    ]
+  },
+  {
+    "id": 23,
+    "title": "Product of Array Except Self",
+    "topic": "Arrays · Prefix/suffix",
+    "difficulty": "Medium",
+    "statement": "For each index print the product of all other array values without using division. Products fit in signed 64-bit integers.",
+    "constraints": [
+      "2 ≤ n ≤ 100,000",
+      "-100 ≤ a[i] ≤ 100"
+    ],
+    "input_format": "First line n; second line n integers.",
+    "output_format": "n products as space-separated integers.",
+    "samples": [
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "24 12 8 6"
+      }
+    ],
+    "tests": [
+      {
+        "input": "4\n1 2 3 4\n",
+        "expected": "24 12 8 6"
+      },
+      {
+        "input": "3\n-1 1 0\n",
+        "expected": "0 0 -1"
+      },
+      {
+        "input": "2\n3 5\n",
+        "expected": "5 3"
+      }
+    ],
+    "hints": [
+      "Build products to the left of every position.",
+      "Multiply by a running product from the right.",
+      "This avoids division and uses O(n) time."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google"
+    ]
+  },
+  {
+    "id": 24,
+    "title": "Minimum Window Substring",
+    "topic": "Strings · Sliding window",
+    "difficulty": "Hard",
+    "statement": "Find the shortest substring of s containing every character in t with multiplicities. Print an empty line if none exists.",
+    "constraints": [
+      "0 ≤ lengths ≤ 100,000",
+      "Strings contain visible ASCII characters"
+    ],
+    "input_format": "Two lines: s and t.",
+    "output_format": "The shortest matching substring; break equal-length ties by earliest start.",
+    "samples": [
+      {
+        "input": "ADOBECODEBANC\nABC\n",
+        "output": "BANC"
+      }
+    ],
+    "tests": [
+      {
+        "input": "ADOBECODEBANC\nABC\n",
+        "expected": "BANC"
+      },
+      {
+        "input": "a\na\n",
+        "expected": "a"
+      },
+      {
+        "input": "a\naa\n",
+        "expected": ""
+      }
+    ],
+    "hints": [
+      "Count required character multiplicities.",
+      "Expand the right edge until all requirements are satisfied.",
+      "Then shrink the left edge while the window remains valid."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 25,
+    "title": "Selection Sort",
+    "topic": "Sorting · Selection sort",
+    "difficulty": "Easy",
+    "statement": "Sort n integers in ascending order using selection sort and print the result.",
+    "constraints": [
+      "1 ≤ n ≤ 5,000",
+      "-10⁹ ≤ a[i] ≤ 10⁹"
+    ],
+    "input_format": "First line n; second line n integers.",
+    "output_format": "Sorted integers on one line.",
+    "samples": [
+      {
+        "input": "5\n64 25 12 22 11\n",
+        "output": "11 12 22 25 64"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5\n64 25 12 22 11\n",
+        "expected": "11 12 22 25 64"
+      },
+      {
+        "input": "4\n1 1 -2 0\n",
+        "expected": "-2 0 1 1"
+      }
+    ],
+    "hints": [
+      "Grow a sorted prefix from left to right.",
+      "Find the minimum value in the unsorted suffix.",
+      "Swap it into the next prefix position."
+    ],
+    "companies": [
+      "TCS",
+      "Wipro"
+    ]
+  },
+  {
+    "id": 26,
+    "title": "Factorial with Recursion",
+    "topic": "Recursion · Base cases",
+    "difficulty": "Easy",
+    "statement": "Compute n factorial using a recursive definition.",
+    "constraints": [
+      "0 ≤ n ≤ 20"
+    ],
+    "input_format": "One integer n.",
+    "output_format": "Print n! as an integer.",
+    "samples": [
+      {
+        "input": "5\n",
+        "output": "120"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5\n",
+        "expected": "120"
+      },
+      {
+        "input": "0\n",
+        "expected": "1"
+      },
+      {
+        "input": "1\n",
+        "expected": "1"
+      }
+    ],
+    "hints": [
+      "Define a base case for the smallest input.",
+      "Each call reduces n by one.",
+      "Use 1 as the empty product for 0!."
+    ],
+    "companies": [
+      "Infosys",
+      "Capgemini"
+    ]
+  },
+  {
+    "id": 27,
+    "title": "Fibonacci Number",
+    "topic": "Dynamic programming · Fibonacci",
+    "difficulty": "Easy",
+    "statement": "Return the nth Fibonacci number with F0=0 and F1=1. Use an efficient iterative or memoized method.",
+    "constraints": [
+      "0 ≤ n ≤ 90"
+    ],
+    "input_format": "One integer n.",
+    "output_format": "Print Fn as a 64-bit integer.",
+    "samples": [
+      {
+        "input": "10\n",
+        "output": "55"
+      }
+    ],
+    "tests": [
+      {
+        "input": "10\n",
+        "expected": "55"
+      },
+      {
+        "input": "0\n",
+        "expected": "0"
+      },
+      {
+        "input": "1\n",
+        "expected": "1"
+      }
+    ],
+    "hints": [
+      "The first two values are 0 and 1.",
+      "Each later value is the sum of the previous two.",
+      "Track only two prior values to use constant extra space."
+    ],
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Amazon"
+    ]
+  },
+  {
+    "id": 28,
+    "title": "Binary Tree Inorder Traversal",
+    "topic": "Trees · DFS",
+    "difficulty": "Medium",
+    "statement": "Given level-order array entries with -1 for a missing node, print the reachable nodes in inorder (left, root, right).",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "The root is not -1"
+    ],
+    "input_format": "First line n; second line n integer values; -1 marks an empty child. Array child indices are 2*i+1 and 2*i+2.",
+    "output_format": "Inorder node values separated by spaces.",
+    "samples": [
+      {
+        "input": "7\n1 2 3 4 5 -1 6\n",
+        "output": "4 2 5 1 3 6"
+      }
+    ],
+    "tests": [
+      {
+        "input": "7\n1 2 3 4 5 -1 6\n",
+        "expected": "4 2 5 1 3 6"
+      },
+      {
+        "input": "1\n9\n",
+        "expected": "9"
+      },
+      {
+        "input": "7\n1 -1 2 -1 -1 -1 3\n",
+        "expected": "1 2 3"
+      }
+    ],
+    "hints": [
+      "Inorder visits left subtree before the node and right subtree after.",
+      "Use recursion or an explicit stack.",
+      "Do not recurse into -1 placeholders."
+    ],
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 29,
+    "title": "Connected Components",
+    "topic": "Graphs · DFS/BFS",
+    "difficulty": "Medium",
+    "statement": "Count the connected components in an undirected graph. Vertices with no edges count as components.",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "0 ≤ m ≤ 200,000"
+    ],
+    "input_format": "First line n m; next m lines contain undirected edges u v; vertices are numbered 0 to n-1.",
+    "output_format": "One integer: connected component count.",
+    "samples": [
+      {
+        "input": "5 3\n0 1\n1 2\n3 4\n",
+        "output": "2"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5 3\n0 1\n1 2\n3 4\n",
+        "expected": "2"
+      },
+      {
+        "input": "4 0\n",
+        "expected": "4"
+      },
+      {
+        "input": "3 3\n0 1\n1 2\n2 0\n",
+        "expected": "1"
+      }
+    ],
+    "hints": [
+      "Start a traversal from each unvisited vertex.",
+      "Each new traversal identifies one component.",
+      "Mark vertices when they enter the traversal frontier."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 30,
+    "title": "Unique Paths in a Grid",
+    "topic": "Dynamic programming · Grid",
+    "difficulty": "Medium",
+    "statement": "Count paths from the top-left to bottom-right of an m by n grid when each move is right or down.",
+    "constraints": [
+      "1 ≤ m,n ≤ 100",
+      "Answer fits a signed 64-bit integer"
+    ],
+    "input_format": "Two integers m and n.",
+    "output_format": "One integer: number of unique paths.",
+    "samples": [
+      {
+        "input": "3 7\n",
+        "output": "28"
+      }
+    ],
+    "tests": [
+      {
+        "input": "3 7\n",
+        "expected": "28"
+      },
+      {
+        "input": "1 1\n",
+        "expected": "1"
+      },
+      {
+        "input": "3 2\n",
+        "expected": "3"
+      }
+    ],
+    "hints": [
+      "The number of ways to a cell comes from above and from the left.",
+      "Initialize the top row and left column to one.",
+      "A one-dimensional DP array is sufficient."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 31,
+    "title": "0/1 Knapsack",
+    "topic": "Dynamic programming · Knapsack",
+    "difficulty": "Hard",
+    "statement": "Choose each item at most once to maximize total value without exceeding capacity.",
+    "constraints": [
+      "1 ≤ n ≤ 100",
+      "0 ≤ capacity ≤ 10,000",
+      "All weights are positive"
+    ],
+    "input_format": "First line n capacity; second line n weights; third line n values.",
+    "output_format": "One integer: maximum achievable value.",
+    "samples": [
+      {
+        "input": "3 5\n2 3 4\n4 5 6\n",
+        "output": "9"
+      }
+    ],
+    "tests": [
+      {
+        "input": "3 5\n2 3 4\n4 5 6\n",
+        "expected": "9"
+      },
+      {
+        "input": "3 0\n1 2 3\n5 6 7\n",
+        "expected": "0"
+      },
+      {
+        "input": "4 7\n1 3 4 5\n1 4 5 7\n",
+        "expected": "9"
+      }
+    ],
+    "hints": [
+      "Let dp[c] be the best value for capacity c.",
+      "For each item, compare skipping it with taking it.",
+      "Iterate capacities downward so each item is used at most once."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google"
+    ]
+  },
+  {
+    "id": 32,
+    "title": "Edit Distance",
+    "topic": "Dynamic programming · Strings",
+    "difficulty": "Hard",
+    "statement": "Compute the minimum insertions, deletions, and substitutions required to transform one string into another.",
+    "constraints": [
+      "0 ≤ string lengths ≤ 1,000",
+      "Strings use lowercase English letters"
+    ],
+    "input_format": "Two lines: source string and target string.",
+    "output_format": "One integer: minimum edit distance.",
+    "samples": [
+      {
+        "input": "horse\nros\n",
+        "output": "3"
+      }
+    ],
+    "tests": [
+      {
+        "input": "horse\nros\n",
+        "expected": "3"
+      },
+      {
+        "input": "intention\nexecution\n",
+        "expected": "5"
+      },
+      {
+        "input": "same\nsame\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "Compare the final characters of both prefixes.",
+      "When they differ, consider insert, delete, and replace.",
+      "Use a 2D prefix DP or retain only the previous row."
+    ],
+    "companies": [
+      "Google",
+      "Microsoft",
+      "Amazon"
+    ]
+  },
+  {
+    "id": 33,
+    "title": "Shortest Weighted Path",
+    "topic": "Graphs · Dijkstra",
+    "difficulty": "Medium",
+    "statement": "Find the shortest path distance in a connected or disconnected undirected graph with non-negative edge weights. Print -1 when unreachable.",
+    "constraints": [
+      "1 ≤ n ≤ 100,000",
+      "0 ≤ m ≤ 200,000",
+      "0 ≤ weight ≤ 10⁹"
+    ],
+    "input_format": "First line n m; next m lines contain u v weight; final line source target.",
+    "output_format": "Shortest distance as an integer, or -1.",
+    "samples": [
+      {
+        "input": "4 4\n0 1 1\n0 2 4\n1 2 2\n2 3 1\n0 3\n",
+        "output": "4"
+      }
+    ],
+    "tests": [
+      {
+        "input": "4 4\n0 1 1\n0 2 4\n1 2 2\n2 3 1\n0 3\n",
+        "expected": "4"
+      },
+      {
+        "input": "3 1\n0 1 9\n0 2\n",
+        "expected": "-1"
+      },
+      {
+        "input": "1 0\n0 0\n",
+        "expected": "0"
+      }
+    ],
+    "hints": [
+      "Maintain the best known distance to each vertex.",
+      "Use a min-priority queue and ignore stale queue entries.",
+      "Dijkstra requires non-negative edge weights."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 34,
+    "title": "Palindrome Linked List",
+    "topic": "Linked lists · Two pointers",
+    "difficulty": "Easy",
+    "statement": "Determine whether the sequence of linked-list values is a palindrome.",
+    "constraints": [
+      "0 ≤ n ≤ 200,000"
+    ],
+    "input_format": "First line n; second line n integers.",
+    "output_format": "Print true or false.",
+    "samples": [
+      {
+        "input": "5\n1 2 3 2 1\n",
+        "output": "true"
+      }
+    ],
+    "tests": [
+      {
+        "input": "5\n1 2 3 2 1\n",
+        "expected": "true"
+      },
+      {
+        "input": "4\n1 2 2 1\n",
+        "expected": "true"
+      },
+      {
+        "input": "3\n1 2 3\n",
+        "expected": "false"
+      },
+      {
+        "input": "0\n\n",
+        "expected": "true"
+      }
+    ],
+    "hints": [
+      "A palindrome reads the same in reverse.",
+      "A simple solution compares symmetric positions.",
+      "For a linked-list O(1)-space solution, find the middle and reverse half the list."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 35,
+    "title": "Min Stack",
+    "topic": "Stack · Design",
+    "difficulty": "Medium",
+    "statement": "Implement a stack with PUSH x, POP, TOP, and MIN operations. Every TOP, MIN, or POP operation is valid.",
+    "constraints": [
+      "1 ≤ q ≤ 100,000",
+      "-10⁹ ≤ x ≤ 10⁹"
+    ],
+    "input_format": "First line q; next q lines contain PUSH x, POP, TOP, or MIN.",
+    "output_format": "Print the returned value for POP, TOP, and MIN on separate lines.",
+    "samples": [
+      {
+        "input": "7\nPUSH 3\nPUSH 1\nMIN\nPOP\nTOP\nPUSH 2\nMIN\n",
+        "output": "1\n1\n3\n2"
+      }
+    ],
+    "tests": [
+      {
+        "input": "7\nPUSH 3\nPUSH 1\nMIN\nPOP\nTOP\nPUSH 2\nMIN\n",
+        "expected": "1\n1\n3\n2"
+      },
+      {
+        "input": "5\nPUSH -4\nPUSH 8\nMIN\nPOP\nMIN\n",
+        "expected": "-4\n8\n-4"
+      }
+    ],
+    "hints": [
+      "A normal stack supports top in constant time.",
+      "Store the minimum so far alongside each pushed value.",
+      "Then MIN can be O(1) without scanning the stack."
+    ],
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  {
+    "id": 36,
+    "title": "Spiral Matrix Traversal",
+    "topic": "Arrays · Matrix",
+    "difficulty": "Medium",
+    "statement": "Print all values of an m by n matrix in clockwise spiral order, starting at the top-left corner.",
+    "constraints": [
+      "1 ≤ m,n ≤ 300"
+    ],
+    "input_format": "First line m n; next m lines contain n integers.",
+    "output_format": "All matrix values in clockwise spiral order, separated by spaces.",
+    "samples": [
+      {
+        "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+        "output": "1 2 3 6 9 8 7 4 5"
+      }
+    ],
+    "tests": [
+      {
+        "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+        "expected": "1 2 3 6 9 8 7 4 5"
+      },
+      {
+        "input": "1 4\n1 2 3 4\n",
+        "expected": "1 2 3 4"
+      },
+      {
+        "input": "3 2\n1 2\n3 4\n5 6\n",
+        "expected": "1 2 4 6 5 3"
+      }
+    ],
+    "hints": [
+      "Maintain the remaining top, bottom, left, and right boundaries.",
+      "Traverse the top row, right column, bottom row, then left column.",
+      "After each pass, shrink the boundary and check for an empty range."
+    ],
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google"
+    ]
+  }
+]

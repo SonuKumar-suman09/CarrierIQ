@@ -11,6 +11,8 @@ import secrets
 import sqlite3
 import threading
 import time
+import urllib.error
+import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -36,20 +38,21 @@ GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
 DB_PATH = Path(os.environ.get("CAREERIQ_DB", ROOT / "data" / "careeriq.sqlite3"))
 STATIC = ROOT / "static"
 QUESTIONS_PATH = ROOT / "data" / "questions.json"
+CODING_PATH = ROOT / "data" / "coding_problems.json"
+SQL_PATH = ROOT / "data" / "sql_practice.json"
+COMPANY_PATH = ROOT / "data" / "company_profiles.json"
+JUDGE0_API_URL = os.environ.get("JUDGE0_API_URL", "https://ce.judge0.com").rstrip("/")
+JUDGE0_API_KEY = os.environ.get("JUDGE0_API_KEY", "").strip()
+JUDGE0_RAPIDAPI_KEY = os.environ.get("JUDGE0_RAPIDAPI_KEY", "").strip()
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-5-mini").strip()
 MAX_BODY = 5 * 1024 * 1024
 SKILLS = ["Python", "Java", "C++", "C", "C#", "JavaScript", "TypeScript", "SQL", "PostgreSQL", "MySQL", "MongoDB", "React", "Node.js", "FastAPI", "Django", "Flask", "HTML", "CSS", "Tailwind", "Pandas", "NumPy", "scikit-learn", "TensorFlow", "PyTorch", "Machine Learning", "Deep Learning", "NLP", "Git", "Docker", "AWS", "Azure", "Linux", "DSA", "Data Structures", "Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks", "Power BI", "Tableau", "Excel", "Figma"]
-COMPANIES = [
-    {"name":"TCS", "sector":"IT services", "skills":["Java","SQL","DSA","Communication"]},
-    {"name":"Infosys", "sector":"IT services", "skills":["Java","Python","SQL","Communication"]},
-    {"name":"Accenture", "sector":"Consulting and technology", "skills":["SQL","Python","Cloud","Communication"]},
-    {"name":"Amazon", "sector":"Technology and commerce", "skills":["DSA","System Design","Java","Python"]},
-    {"name":"Microsoft", "sector":"Technology and cloud", "skills":["DSA","System Design","C++","Azure"]},
-    {"name":"Google", "sector":"Technology and cloud", "skills":["DSA","System Design","Python","C++"]},
-    {"name":"Adobe", "sector":"Software and digital media", "skills":["DSA","Java","C++","React"]},
-    {"name":"Deloitte", "sector":"Consulting and professional services", "skills":["SQL","Python","Analytics","Communication"]},
-    {"name":"Wipro", "sector":"IT services", "skills":["Java","SQL","Cloud","Communication"]},
-    {"name":"HCLTech", "sector":"IT services", "skills":["Java","C++","Cloud","Linux"]},
-]
+def read_json(path, fallback=None):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else (fallback if fallback is not None else [])
+
+COMPANY_PROFILES = read_json(COMPANY_PATH)
+COMPANIES = [{"id":c["id"],"name":c["name"],"sector":c["sector"],"skills":c["skills"],"roles":c["roles"]} for c in COMPANY_PROFILES]
 
 @contextmanager
 def connect():
@@ -77,7 +80,23 @@ def init_db():
         CREATE TABLE IF NOT EXISTS interview_sessions(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, answer TEXT NOT NULL, score INTEGER, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS bookmarks(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, question_id INTEGER NOT NULL, PRIMARY KEY(user_id,question_id));
         CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, question_id INTEGER NOT NULL, reason TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS coding_problems(id INTEGER PRIMARY KEY,title TEXT NOT NULL,topic TEXT NOT NULL,difficulty TEXT NOT NULL,content TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS coding_submissions(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,problem_id INTEGER NOT NULL,language TEXT NOT NULL,source_code TEXT NOT NULL,mode TEXT NOT NULL,status TEXT NOT NULL,passed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,result TEXT NOT NULL,created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS sql_problems(id INTEGER PRIMARY KEY,title TEXT NOT NULL,topic TEXT NOT NULL,difficulty TEXT NOT NULL,content TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS sql_submissions(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,problem_id INTEGER NOT NULL,query_text TEXT NOT NULL,status TEXT NOT NULL,result TEXT NOT NULL,created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS company_profiles(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE,content TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS company_practice(id TEXT PRIMARY KEY,company_id INTEGER NOT NULL REFERENCES company_profiles(id) ON DELETE CASCADE,category TEXT NOT NULL,content TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS company_mock_submissions(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,company_id INTEGER NOT NULL REFERENCES company_profiles(id),score INTEGER NOT NULL,total INTEGER NOT NULL,answers TEXT NOT NULL,created_at TEXT NOT NULL);
         """)
+        for p in read_json(CODING_PATH):
+            db.execute("INSERT INTO coding_problems(id,title,topic,difficulty,content) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,topic=excluded.topic,difficulty=excluded.difficulty,content=excluded.content",(p["id"],p["title"],p["topic"],p["difficulty"],json.dumps(p,ensure_ascii=False)))
+        sql_data=read_json(SQL_PATH,{"questions":[]})
+        for p in sql_data.get("questions",[]):
+            db.execute("INSERT INTO sql_problems(id,title,topic,difficulty,content) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,topic=excluded.topic,difficulty=excluded.difficulty,content=excluded.content",(p["id"],p["title"],p["topic"],p["difficulty"],json.dumps(p,ensure_ascii=False)))
+        for c in read_json(COMPANY_PATH):
+            db.execute("INSERT INTO company_profiles(id,name,content) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,content=excluded.content",(c["id"],c["name"],json.dumps(c,ensure_ascii=False)))
+            for q in c.get("questions",[]):
+                db.execute("INSERT INTO company_practice(id,company_id,category,content) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET company_id=excluded.company_id,category=excluded.category,content=excluded.content",(q["id"],c["id"],q["category"],json.dumps(q,ensure_ascii=False)))
         columns = {row[1] for row in db.execute("PRAGMA table_info(users)")}
         if "google_sub" not in columns:
             db.execute("ALTER TABLE users ADD COLUMN google_sub TEXT")
@@ -190,6 +209,16 @@ def extract_file(name: str, raw: bytes) -> str:
         return text
     raise ValueError("Supported resume formats are PDF, DOCX, TXT, and MD.")
 
+def judge_status(status_id):
+    return {3:"Accepted",4:"Wrong Answer",5:"Time Limit Exceeded",6:"Compilation Error",7:"Runtime Error",8:"Runtime Error",9:"Runtime Error",10:"Runtime Error",11:"Runtime Error",12:"Runtime Error",13:"Internal Error"}.get(status_id,"Internal Error")
+
+def sql_rows_equal(actual, expected):
+    if len(actual)!=len(expected):return False
+    def equal(a,b):
+        if isinstance(a,(int,float)) and isinstance(b,(int,float)):return abs(float(a)-float(b))<1e-6
+        return a==b
+    return all(actual_row.keys()==expected_row.keys() and all(equal(actual_row[k],expected_row[k]) for k in actual_row) for actual_row,expected_row in zip(actual,expected))
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "CareerIQ/1.0"
     def log_message(self, fmt, *args): print(f"[{self.log_date_time_string()}] {fmt % args}")
@@ -208,7 +237,38 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path); params = parse_qs(url.query); path = url.path
         if path == "/api/health": return self.send_json(200,{"status":"ready","product":"CareerIQ","version":"1.0"})
         if path == "/api/auth/google/config": return self.send_json(200,{"enabled":bool(GOOGLE_CLIENT_ID),"client_id":GOOGLE_CLIENT_ID})
-        if path == "/api/companies": return self.send_json(200,{"items":COMPANIES,"basis":"Curated preparation profiles; hiring status and eligibility are not represented."})
+        if path == "/api/companies":
+            search=params.get("search",[""])[0].casefold(); items=[c for c in COMPANIES if not search or search in c["name"].casefold() or search in c["sector"].casefold() or any(search in r.casefold() for r in c["roles"])]
+            return self.send_json(200,{"items":items,"basis":"Company list and practice profiles; eligibility and hiring steps vary by live role."})
+        if path.startswith("/api/companies/") and path!="/api/companies/mock-history":
+            try: cid=int(path.rsplit("/",1)[1])
+            except ValueError: return self.send_json(400,{"error":"Invalid company id."})
+            with connect() as db:
+                row=db.execute("SELECT content FROM company_profiles WHERE id=?",(cid,)).fetchone()
+                if not row: return self.send_json(404,{"error":"Company profile not found."})
+                profile=json.loads(row["content"]); cat=params.get("category",[""])[0]; search=params.get("search",[""])[0].casefold()
+                profile["questions"]=[q for q in profile.get("questions",[]) if (not cat or q["category"]==cat) and (not search or search in q.get("prompt","").casefold() or search in q.get("category","").casefold())]
+                return self.send_json(200,profile)
+        if path == "/api/coding/config":
+            return self.send_json(200,{"compiler":"Judge0 CE","configured":True,"endpoint":JUDGE0_API_URL,"languages":[{"id":50,"name":"C (GCC 9.2.0)","key":"c"},{"id":54,"name":"C++ (GCC 9.2.0)","key":"cpp"},{"id":62,"name":"Java (OpenJDK 13.0.1)","key":"java"},{"id":71,"name":"Python 3.8.1","key":"python"}]})
+        if path == "/api/coding/problems":
+            with connect() as db:
+                items=[json.loads(r["content"]) for r in db.execute("SELECT content FROM coding_problems ORDER BY id")]
+            diff=params.get("difficulty",[""])[0]; topic=params.get("topic",[""])[0].casefold(); search=params.get("search",[""])[0].casefold()
+            items=[p for p in items if (not diff or p["difficulty"]==diff) and (not topic or topic in p["topic"].casefold()) and (not search or search in p["title"].casefold() or search in p["statement"].casefold() or search in p["topic"].casefold())]
+            public=[{k:v for k,v in p.items() if k!="tests"} for p in items]
+            return self.send_json(200,{"items":public,"total":len(public),"topics":sorted({p["topic"] for p in items})})
+        if path == "/api/sql/problems":
+            with connect() as db: items=[json.loads(r["content"]) for r in db.execute("SELECT content FROM sql_problems ORDER BY id")]
+            diff=params.get("difficulty",[""])[0]; topic=params.get("topic",[""])[0].casefold(); search=params.get("search",[""])[0].casefold()
+            items=[p for p in items if (not diff or p["difficulty"]==diff) and (not topic or topic in p["topic"].casefold()) and (not search or search in p["title"].casefold() or search in p["prompt"].casefold() or search in p["topic"].casefold())]
+            schema=read_json(SQL_PATH,{})
+            return self.send_json(200,{"items":[{k:v for k,v in p.items() if k not in ("solution_sql","expected_rows","expected_columns")} for p in items],"total":len(items),"tables":schema.get("tables",[])})
+        m=re.fullmatch(r"/api/sql/problems/(\d+)/solution",path)
+        if m:
+            with connect() as db: row=db.execute("SELECT content FROM sql_problems WHERE id=?",(int(m.group(1)),)).fetchone()
+            if not row:return self.send_json(404,{"error":"SQL exercise not found."})
+            p=json.loads(row["content"]); return self.send_json(200,{"expected_columns":p["expected_columns"],"expected_rows":p["expected_rows"],"solution_sql":p["solution_sql"],"explanation":p["explanation"]})
         if path == "/api/questions":
             questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8")) if QUESTIONS_PATH.exists() else []
             qtype=params.get("type",[""])[0]; diff=params.get("difficulty",[""])[0]; topic=params.get("topic",[""])[0]; search=params.get("search",[""])[0].casefold()
@@ -218,6 +278,18 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/"):
             with connect() as db:
                 user=self.auth(db)
+                if path=="/api/coding/history":
+                    if not user:return self.send_json(200,{"items":[],"saved":False})
+                    rows=db.execute("SELECT s.id,s.problem_id,p.title,s.language,s.mode,s.status,s.passed,s.total,s.result,s.created_at FROM coding_submissions s LEFT JOIN coding_problems p ON p.id=s.problem_id WHERE s.user_id=? ORDER BY s.id DESC LIMIT 50",(user["id"],)).fetchall()
+                    return self.send_json(200,{"items":[dict(r) for r in rows],"saved":True})
+                if path=="/api/sql/history":
+                    if not user:return self.send_json(200,{"items":[],"saved":False})
+                    rows=db.execute("SELECT s.id,s.problem_id,p.title,s.status,s.query_text,s.result,s.created_at FROM sql_submissions s LEFT JOIN sql_problems p ON p.id=s.problem_id WHERE s.user_id=? ORDER BY s.id DESC LIMIT 50",(user["id"],)).fetchall()
+                    return self.send_json(200,{"items":[dict(r) for r in rows],"saved":True})
+                if path=="/api/companies/mock-history":
+                    if not user:return self.send_json(200,{"items":[],"saved":False})
+                    rows=db.execute("SELECT c.name,s.score,s.total,s.created_at FROM company_mock_submissions s JOIN company_profiles c ON c.id=s.company_id WHERE s.user_id=? ORDER BY s.id DESC LIMIT 20",(user["id"],)).fetchall()
+                    return self.send_json(200,{"items":[dict(r) for r in rows],"saved":True})
                 if not user: return self.send_json(401,{"error":"Sign in to view your private progress."})
                 if path=="/api/me": return self.send_json(200,{"id":user["id"],"name":user["name"],"email":user["email"],"target_role":user["target_role"]})
                 if path=="/api/dashboard": return self.send_json(200,self.dashboard(db,user))
@@ -255,6 +327,14 @@ class Handler(BaseHTTPRequestHandler):
         try: payload=self.body()
         except Exception as e: return self.send_json(400,{"error":str(e)})
         path=urlparse(self.path).path
+        if path in ("/api/coding/run","/api/coding/hint"):
+            try:
+                with connect() as db: user=self.auth(db)
+                if path=="/api/coding/hint": return self.coding_hint(payload)
+                return self.run_coding(payload,user)
+            except (ValueError,TypeError) as exc:return self.send_json(400,{"error":str(exc)})
+            except Exception as exc:
+                print(f"Coding request error: {exc}"); return self.send_json(500,{"error":"The coding request could not be completed."})
         try:
             with connect() as db:
                 if path=="/api/auth/google":
@@ -308,7 +388,8 @@ class Handler(BaseHTTPRequestHandler):
                         if q:graded.append(str(answer.get("answer",""))==q["correct_answer"])
                     total=len(graded); score=sum(graded)
                     return self.send_json(200,{"score":score,"total":total,"percent":round(score/total*100) if total else 0,"readiness":"Guest preview — not saved"})
-                if not user and path=="/api/sql/execute": return self.execute_sql(payload)
+                if not user and path=="/api/sql/execute": return self.execute_sql(payload,None,db)
+                if path=="/api/companies/mock-submit": return self.submit_company_mock(payload,user,db)
                 if not user and path=="/api/interview/evaluate": return self.evaluate_interview(payload)
                 if path=="/api/logout":
                     token=self.headers.get("Authorization", "").removeprefix("Bearer "); db.execute("DELETE FROM sessions WHERE token_hash=?",(token_hash(token),)); return self.send_json(200,{"ok":True})
@@ -350,7 +431,7 @@ class Handler(BaseHTTPRequestHandler):
                 if path=="/api/interview/save":
                     answer=str(payload.get("answer",""))[:10000]; kind=str(payload.get("kind","Technical"))[:40]
                     db.execute("INSERT INTO interview_sessions(user_id,kind,answer,created_at) VALUES(?,?,?,?)",(uid,kind,answer,now())); return self.send_json(201,{"ok":True})
-                if path=="/api/sql/execute": return self.execute_sql(payload)
+                if path=="/api/sql/execute": return self.execute_sql(payload,user,db)
                 if path=="/api/interview/evaluate": return self.evaluate_interview(payload)
                 return self.send_json(404,{"error":"Route not found"})
         except sqlite3.IntegrityError: return self.send_json(409,{"error":"An account with that email already exists."})
@@ -361,15 +442,132 @@ class Handler(BaseHTTPRequestHandler):
         token=secrets.token_urlsafe(36); db.execute("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)",(token_hash(token),uid,int(time.time())+60*60*24*7)); return self.send_json(200,{"token":token,"user":profile})
     def find_question(self,qid):
         qs=json.loads(QUESTIONS_PATH.read_text(encoding="utf-8")); return next((q for q in qs if q["id"]==qid),None)
-    def execute_sql(self,payload):
+    def submit_company_mock(self,payload,user,db):
+        company_id=int(payload.get("company_id",0)); row=db.execute("SELECT content FROM company_profiles WHERE id=?",(company_id,)).fetchone()
+        if not row:return self.send_json(404,{"error":"Company profile not found."})
+        profile=json.loads(row["content"]); questions=profile.get("mock_test",[]); expected={q["id"]:q["answer"] for q in questions}; submitted=payload.get("answers",{})
+        if not isinstance(submitted,dict):return self.send_json(400,{"error":"Mock test answers must be an object."})
+        answers={qid:str(submitted.get(qid,"")) for qid in expected}; score=sum(answers[qid]==answer for qid,answer in expected.items())
+        result={"score":score,"total":len(expected),"percent":round(score*100/len(expected)) if expected else 0,"saved":bool(user),"answers":[{"id":q["id"],"answer":q["answer"],"selected":answers[q["id"]],"correct":answers[q["id"]]==q["answer"]} for q in questions]}
+        if user:db.execute("INSERT INTO company_mock_submissions(user_id,company_id,score,total,answers,created_at) VALUES(?,?,?,?,?,?)",(user["id"],company_id,score,len(expected),json.dumps(result["answers"]),now()))
+        return self.send_json(200,result)
+    def judge0_request(self,method,path,payload=None):
+        if not JUDGE0_API_URL.startswith("https://") and not JUDGE0_API_URL.startswith("http://127.0.0.1"):
+            raise ValueError("JUDGE0_API_URL must use HTTPS (or localhost for a private development instance).")
+        headers={"Content-Type":"application/json","Accept":"application/json","User-Agent":"CareerIQ/1.0"}
+        if JUDGE0_API_KEY: headers["X-Auth-Token"]=JUDGE0_API_KEY
+        if JUDGE0_RAPIDAPI_KEY:
+            from urllib.parse import urlparse
+            headers["X-RapidAPI-Key"]=JUDGE0_RAPIDAPI_KEY
+            headers["X-RapidAPI-Host"]=urlparse(JUDGE0_API_URL).netloc
+        body=json.dumps(payload).encode() if payload is not None else None
+        req=urllib.request.Request(JUDGE0_API_URL+path,data=body,headers=headers,method=method)
+        try:
+            with urllib.request.urlopen(req,timeout=12) as response: return json.loads(response.read())
+        except urllib.error.HTTPError as exc:
+            detail=exc.read().decode(errors="replace")[:500]
+            raise RuntimeError(f"Judge0 returned HTTP {exc.code}: {detail}") from exc
+    def judge0_execute(self,source,language_id,stdin,expected=None):
+        payload={"source_code":source,"language_id":language_id,"stdin":stdin,"cpu_time_limit":4,"cpu_extra_time":1,"wall_time_limit":10,"memory_limit":128000,"max_file_size":1024}
+        if expected is not None: payload["expected_output"]=expected
+        created=self.judge0_request("POST","/submissions?base64_encoded=false&wait=false",payload)
+        token=created.get("token")
+        if not token: raise RuntimeError("Judge0 did not return a submission token.")
+        for _ in range(40):
+            result=self.judge0_request("GET",f"/submissions/{token}?base64_encoded=false&fields=stdout,stderr,compile_output,message,status,time,memory")
+            status=result.get("status",{}); sid=status.get("id")
+            if sid not in (1,2): return result
+            time.sleep(.3)
+        return {"status":{"id":5,"description":"Time Limit Exceeded while waiting for the sandbox."},"stdout":None,"stderr":None}
+    def run_coding(self,payload,user):
+        language=str(payload.get("language","python")); language_ids={"c":50,"cpp":54,"java":62,"python":71}
+        source=str(payload.get("source_code","")); problem_id=int(payload.get("problem_id",0) or 0)
+        if language not in language_ids:return self.send_json(400,{"error":"Choose C, C++, Java, or Python."})
+        if not source.strip() or len(source)>50000:return self.send_json(400,{"error":"Enter code under 50 KB."})
+        with connect() as db:
+            row=db.execute("SELECT content FROM coding_problems WHERE id=?",(problem_id,)).fetchone() if problem_id else None
+        problem=json.loads(row["content"]) if row else None
+        mode="submit" if payload.get("submit") else "run"
+        try:
+            if mode=="run":
+                stdin=str(payload.get("stdin",""))
+                if len(stdin)>12000:return self.send_json(400,{"error":"Custom input is limited to 12 KB."})
+                result=self.judge0_execute(source,language_ids[language],stdin)
+                sid=result.get("status",{}).get("id",13); status=judge_status(sid)
+                response={"mode":"run","status":status,"description":result.get("status",{}).get("description",""),"stdout":result.get("stdout") or "","stderr":result.get("stderr") or "","compile_output":result.get("compile_output") or "","time":result.get("time"),"memory":result.get("memory"),"saved":bool(user)}
+                passed=0; total=0
+            else:
+                if not problem:return self.send_json(404,{"error":"Select a valid coding problem before submitting."})
+                checks=[]; status="Accepted"
+                for case in problem["tests"]:
+                    result=self.judge0_execute(source,language_ids[language],case["input"],case["expected"])
+                    sid=result.get("status",{}).get("id",13); current=judge_status(sid)
+                    checks.append({"status":current,"description":result.get("status",{}).get("description",""),"stdout":result.get("stdout") or "","stderr":result.get("stderr") or "","compile_output":result.get("compile_output") or "","time":result.get("time"),"memory":result.get("memory")})
+                    if current!="Accepted":
+                        status=current
+                        if status in ("Compilation Error","Runtime Error","Time Limit Exceeded","Internal Error"):break
+                passed=sum(c["status"]=="Accepted" for c in checks); total=len(problem["tests"])
+                if checks and all(c["status"]=="Accepted" for c in checks):status="Accepted"
+                elif status=="Accepted":status="Wrong Answer"
+                response={"mode":"submit","status":status,"passed":passed,"total":total,"tests":checks,"saved":bool(user)}
+                if status=="Accepted": response["completed"]=True
+            if user:
+                with connect() as db:
+                    db.execute("INSERT INTO coding_submissions(user_id,problem_id,language,source_code,mode,status,passed,total,result,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",(user["id"],problem_id,language,source,mode,status,passed,total,json.dumps(response,ensure_ascii=False),now()))
+            return self.send_json(200,response)
+        except (urllib.error.URLError,TimeoutError,RuntimeError,ValueError) as exc:
+            return self.send_json(503,{"error":str(exc),"service":"Judge0 CE","hint":"Check the network or JUDGE0_API_URL configuration. No local or simulated execution was used."})
+    def coding_hint(self,payload):
+        problem_id=int(payload.get("problem_id",0)); step=max(0,min(2,int(payload.get("step",0))))
+        with connect() as db: row=db.execute("SELECT content FROM coding_problems WHERE id=?",(problem_id,)).fetchone()
+        if not row:return self.send_json(404,{"error":"Coding problem not found."})
+        problem=json.loads(row["content"]); code=str(payload.get("source_code",""))[:12000]
+        if not OPENAI_API_KEY:
+            return self.send_json(200,{"available":False,"source":"curated","hint":problem["hints"][step],"message":"AI hints are not configured. This progressive hint is from the exercise guide; add OPENAI_API_KEY to enable generated hints."})
+        prompt=("You are a patient DSA tutor. Give exactly one concise progressive hint for this problem. Do not give code, pseudocode, or the final answer. Tailor it to the student's code if present.\nProblem: "+problem["statement"]+"\nTopic: "+problem["topic"]+"\nStudent code:\n"+(code or "Not provided"))
+        try:
+            req=urllib.request.Request("https://api.openai.com/v1/responses",data=json.dumps({"model":OPENAI_MODEL,"input":prompt,"max_output_tokens":120}).encode(),headers={"Authorization":"Bearer "+OPENAI_API_KEY,"Content-Type":"application/json"},method="POST")
+            with urllib.request.urlopen(req,timeout=15) as response: data=json.loads(response.read())
+            text="\n".join(part.get("text","") for item in data.get("output",[]) if item.get("type")=="message" for part in item.get("content",[]) if part.get("type")=="output_text").strip()
+            if not text:raise RuntimeError("The AI provider returned no hint text.")
+            return self.send_json(200,{"available":True,"source":"AI","hint":text})
+        except Exception as exc:return self.send_json(503,{"error":f"AI hint request failed: {str(exc)[:250]}"})
+    def execute_sql(self,payload,user=None,db=None):
         con=sqlite3.connect(":memory:"); con.row_factory=sqlite3.Row
         try:
-            con.executescript("CREATE TABLE candidates(name TEXT,department TEXT,score INTEGER); INSERT INTO candidates VALUES ('Asha','Computer Science',82),('Noah','Electronics',74),('Mira','Computer Science',91),('Ishan','Information Technology',68),('Zoya','Electronics',88);")
-            con.set_authorizer(lambda action,arg1,arg2,db,trigger: sqlite3.SQLITE_OK if action in (sqlite3.SQLITE_SELECT,sqlite3.SQLITE_READ,sqlite3.SQLITE_FUNCTION) else sqlite3.SQLITE_DENY)
-            cur=con.execute(str(payload.get("query","")))
+            fixture=read_json(SQL_PATH,{})
+            con.executescript(fixture.get("schema_sql", "CREATE TABLE candidates(name TEXT,department TEXT,score INTEGER); INSERT INTO candidates VALUES ('Asha','Computer Science',82),('Noah','Electronics',74),('Mira','Computer Science',91);"))
+            def authorize(action,arg1,arg2,db_name,trigger):
+                if action in (sqlite3.SQLITE_SELECT,sqlite3.SQLITE_READ):return sqlite3.SQLITE_OK
+                if action==sqlite3.SQLITE_FUNCTION and str(arg2 or arg1 or "").lower() not in {"load_extension","randomblob","writefile","readfile","fts3_tokenizer"}:return sqlite3.SQLITE_OK
+                return sqlite3.SQLITE_DENY
+            con.set_authorizer(authorize)
+            if hasattr(con,"setlimit"):con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH,1_000_000)
+            con.set_progress_handler(lambda: 1, 100000)
+            query=str(payload.get("query",""))[:20000].strip()
+            cur=con.execute(query)
             if cur.description is None:return self.send_json(400,{"error":"Submit a SELECT query that returns rows."})
-            rows=[dict(r) for r in cur.fetchmany(101)]; return self.send_json(200,{"columns":[c[0] for c in cur.description],"rows":rows,"row_count":len(rows)})
-        except sqlite3.Error as e:return self.send_json(400,{"error":str(e)})
+            columns=[c[0] for c in cur.description]; rows=[dict(r) for r in cur.fetchmany(101)]
+            if len(rows)>100:return self.send_json(400,{"error":"Result exceeds the 100 row display limit. Add a LIMIT clause."})
+            problem_id=int(payload.get("problem_id",0) or 0); problem=None
+            if problem_id and db is not None:
+                row=db.execute("SELECT content FROM sql_problems WHERE id=?",(problem_id,)).fetchone()
+                if row:problem=json.loads(row["content"])
+            submitted=bool(payload.get("submit")); passed=None; status="Executed"
+            if submitted:
+                if not problem:return self.send_json(404,{"error":"Select a valid SQL exercise before checking your answer."})
+                passed=(columns==problem["expected_columns"] and sql_rows_equal(rows,problem["expected_rows"]))
+                status="Accepted" if passed else "Wrong Answer"
+            result={"columns":columns,"rows":rows,"row_count":len(rows),"status":status,"passed":passed,"problem_id":problem_id or None,"saved":bool(user)}
+            if user and db is not None and problem_id:
+                db.execute("INSERT INTO sql_submissions(user_id,problem_id,query_text,status,result,created_at) VALUES(?,?,?,?,?,?)",(user["id"],problem_id,query,status,json.dumps(result,ensure_ascii=False),now()))
+            return self.send_json(200,result)
+        except sqlite3.Error as e:
+            error=str(e)
+            if user and db is not None and payload.get("problem_id"):
+                failed={"error":error,"status":"Error","saved":True}
+                db.execute("INSERT INTO sql_submissions(user_id,problem_id,query_text,status,result,created_at) VALUES(?,?,?,?,?,?)",(user["id"],int(payload["problem_id"]),str(payload.get("query",""))[:20000],"Error",json.dumps(failed),now()))
+            return self.send_json(400,{"error":error,"status":"Error","saved":bool(user)})
         finally:con.close()
     def evaluate_interview(self,payload):
         answer=str(payload.get("answer"," ")).strip(); words=re.findall(r"\b\w+\b",answer); role=str(payload.get("role","your target role")); kind=str(payload.get("kind","Technical"))
