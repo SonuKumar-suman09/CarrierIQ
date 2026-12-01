@@ -293,6 +293,23 @@ class Handler(BaseHTTPRequestHandler):
                     if not user or not hmac.compare_digest(user["password_hash"],pw_hash(str(payload.get("password","")),user["salt"])): return self.send_json(401,{"error":"Email or password is incorrect."})
                     return self.issue_session(db,user["id"],{"id":user["id"],"name":user["name"],"email":user["email"],"target_role":user["target_role"]})
                 user=self.auth(db)
+                if not user and path=="/api/resume/analyze":
+                    text=extract_file(payload["file_name"],bytes.fromhex(payload.get("hex",""))) if payload.get("file_name") else str(payload.get("text",""))
+                    return self.send_json(200,{"resume":extract_resume(text),"created_at":now(),"saved":False})
+                if not user and path=="/api/attempt":
+                    q=self.find_question(int(payload.get("question_id",0)))
+                    if not q:return self.send_json(404,{"error":"Question not found"})
+                    correct=str(payload.get("answer",""))==q["correct_answer"]
+                    return self.send_json(200,{"correct":correct,"answer":q["correct_answer"],"explanation":q["explanation"],"saved":False})
+                if not user and path=="/api/assessment/submit":
+                    graded=[]
+                    for answer in payload.get("answers",[]):
+                        q=self.find_question(int(answer.get("question_id",0)))
+                        if q:graded.append(str(answer.get("answer",""))==q["correct_answer"])
+                    total=len(graded); score=sum(graded)
+                    return self.send_json(200,{"score":score,"total":total,"percent":round(score/total*100) if total else 0,"readiness":"Guest preview — not saved"})
+                if not user and path=="/api/sql/execute": return self.execute_sql(payload)
+                if not user and path=="/api/interview/evaluate": return self.evaluate_interview(payload)
                 if path=="/api/logout":
                     token=self.headers.get("Authorization", "").removeprefix("Bearer "); db.execute("DELETE FROM sessions WHERE token_hash=?",(token_hash(token),)); return self.send_json(200,{"ok":True})
                 if not user: return self.send_json(401,{"error":"Sign in first to save your work."})

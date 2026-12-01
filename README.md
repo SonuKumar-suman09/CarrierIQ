@@ -26,6 +26,8 @@ Open <http://127.0.0.1:8000>. The first run creates a private SQLite database in
 - Ten-question assessments; scores are saved only after submission. Readiness remains “Assessment Required” until three distinct assessment areas have been completed.
 - A read-only SQL workbench using a synthetic sample dataset. SQLite authorizer rules reject writes.
 - An answer-structure rubric for interview practice. It is deterministic local feedback, not an AI evaluation.
+- Guest mode lets people explore modules, practice questions, take assessments, analyze a resume for the current visit, use the read-only SQL workbench, and try the interview room without creating an account. Guest activity is not saved; sign in to keep private progress.
+- A browser-based voice interview practice room with optional camera and microphone, speech recognition and spoken questions where supported, and resume-grounded question prompts when resume evidence is available. The room uses a local structure rubric, not a connected AI interviewer or hiring score.
 - Curated company preparation themes with resume-skill overlap. The catalog makes no live hiring, salary, or eligibility claims.
 - Responsive layout and activity-based XP and milestones. New accounts have no seeded student progress.
 
@@ -57,4 +59,4 @@ python server.py
 
 ## Current product boundaries
 
-CareerIQ does not execute student-submitted code, contact companies, claim live vacancies, issue notifications, or call an external AI model. These workflows are labeled clearly in the interface rather than simulated as completed services.
+CareerIQ does not execute student-submitted code, contact companies, claim live vacancies, issue notifications, or call an external AI model. Browser speech recognition may be processed by the browser vendor; text-only practice is available. These workflows are labeled clearly in the interface rather than simulated as completed services.

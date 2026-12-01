@@ -59,6 +59,15 @@ def main():
             handled_actions=set(re.findall(r"action==='([^']+)'",js))
             checks.append(('Every navigation destination and delegated action is wired',nav_pages<=render_pages and actions<=handled_actions and "closest('[data-page]')" in js and "closest('[data-go]')" in js and "closest('[data-action]')" in js and 'data-page="dashboard"' in html and 'href="/"' in html))
             checks.append(('Create-account button opens a live registration form', 'data-action="auth"' in js and "if(action==='auth')return authPrompt()" in js and 'id="auth-form"' in html and "addEventListener('submit',submitAuth)" in js and "api(mode==='register'?'/register':'/login'" in js))
+            checks.append(('Guest navigation stays open and interview room has real browser media controls', "if(!state.user&&state.page" not in js and 'id="start-interview"' in js and 'navigator.mediaDevices?.getUserMedia' in js and 'SpeechRecognition' in js and 'speechSynthesis.speak' in js and 'stopInterviewMedia' in js))
+            guest_q=json.loads(server.QUESTIONS_PATH.read_text(encoding='utf-8'))[0]
+            guest_resume=request('/api/resume/analyze',{'text':'Taylor Morgan\nEDUCATION\nB.Tech Computer Science\nPROJECTS\nCreated a Python campus app using SQL and React with measurable user feedback.'})
+            guest_attempt=request('/api/attempt',{'question_id':guest_q['id'],'answer':guest_q['correct_answer']})
+            guest_assessment=request('/api/assessment/submit',{'kind':'Guest baseline','answers':[{'question_id':guest_q['id'],'answer':guest_q['correct_answer']}]})
+            guest_sql=request('/api/sql/execute',{'query':'SELECT COUNT(*) AS n FROM candidates'})
+            guest_interview=request('/api/interview/evaluate',{'answer':'For example, I checked the data carefully, compared two approaches, and measured the result before making a recommendation.'})
+            with server.connect() as db: no_guest_rows=db.execute('SELECT COUNT(*) FROM attempts').fetchone()[0]==0 and db.execute('SELECT COUNT(*) FROM resumes').fetchone()[0]==0
+            checks.append(('Guests can analyze a resume, practice, assess, use SQL, and get interview feedback without saving',guest_resume[0]==200 and guest_resume[1]['saved'] is False and guest_attempt[0]==200 and guest_attempt[1]['saved'] is False and guest_assessment[0]==200 and guest_assessment[1]['percent']==100 and guest_sql[0]==200 and guest_interview[0]==200 and no_guest_rows))
             test_email=f'{secrets.token_hex(5)}@example.test'; test_password='correct horse battery staple'
             _,auth=request('/api/register',{'name':'Smoke Student','email':test_email,'password':test_password})
             token=auth['token']; zero=request('/api/dashboard',token=token)[1]
