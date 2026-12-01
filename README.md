@@ -1,109 +1,60 @@
-# CareerIQ — AI-Powered Career & Placement Preparation Platform
+# CareerIQ
 
-CareerIQ is a career-preparation platform intended to bring resume analysis, skill assessment, aptitude, coding, SQL, mock tests, company preparation, and interview practice into one student workspace.
+**Readiness, built from evidence.** CareerIQ is a private, local-first placement-preparation workspace. It separates resume facts, student-selected goals, assessment results, and recommendations so a suggestion cannot be mistaken for a verified skill or a placement promise.
 
-Its goal is to help learners understand their current preparation level, identify skill gaps, and organize a more focused placement-preparation plan.
+## Start
 
-## The problem
+Requires Python 3.10 or newer. No package install, cloud account, or API key is needed.
 
-Students often prepare across disconnected websites and manually track their progress. CareerIQ aims to consolidate these activities and connect preparation recommendations to the student's own resume, skills, target role, and assessment performance.
+**Windows:** double-click `start.bat`.
 
-## Main product areas
+**PowerShell:**
 
-The repository documentation and application modules cover the following areas. The exact availability of each capability depends on the current implementation and its configured data/providers.
-
-- **Resume analysis:** Extract and organize education, skills, projects, experience, and certifications from a supplied resume.
-- **Skill analysis:** Group technical skills across programming, databases, analytics, frameworks, and tools.
-- **Personalized roadmaps:** Organize preparation around target roles and identified skill gaps.
-- **Aptitude practice:** Quantitative aptitude, logical reasoning, and verbal ability.
-- **Coding and DSA:** Programming fundamentals, data structures, and algorithmic practice.
-- **SQL preparation:** Queries, joins, subqueries, CTEs, and window functions.
-- **Assessments:** Practice tests and performance tracking.
-- **Company preparation:** Organize preparation by role and company-specific topics.
-- **Interview practice:** Technical, HR, resume-based, and project-focused preparation.
-- **Analytics:** Progress, accuracy, strengths, and areas needing revision.
-
-## Architecture overview
-
-The repository is organized as a full-stack application with a frontend, Python backend, and relational database.
-
-```mermaid
-flowchart TD
-    U[Student] --> FE[Frontend application]
-    FE --> API[Backend API]
-    API --> AUTH[Authentication]
-    API --> RES[Resume analysis service]
-    API --> SK[Skill gap and roadmap services]
-    API --> AS[Assessments, coding and SQL modules]
-    API --> AN[Placement and interview analytics]
-    RES --> DB[(Relational database)]
-    SK --> DB
-    AS --> DB
-    AN --> DB
+```powershell
+python server.py
 ```
 
-## Technology stack
+Open <http://127.0.0.1:8000>. The first run creates a private SQLite database in `data/careeriq.sqlite3` and loads the question bank. Stop the server with Ctrl+C.
 
-Based on the repository structure:
+## Included
 
-| Layer | Technologies |
-|---|---|
-| Frontend | React, TypeScript, JavaScript |
-| Backend | Python, FastAPI |
-| Data | SQL database, schema and seed scripts |
-| Services | Resume analysis, skill-gap analysis, roadmaps, assessments, SQL practice, analytics |
-| Deployment/development | Docker, Docker Compose |
+- Account registration and sign-in with hashed passwords, optional Google Identity Services sign-in, seven-day local session tokens, and per-account progress. Google ID tokens are verified by the server against Google's rotating signing keys before an app session is issued.
+- Resume analysis for text-based PDF, DOCX, TXT, and Markdown. Scanned PDFs need OCR. Unsupported or unreadable files produce an error rather than guessed facts.
+- Evidence labels, missing-section checks, skill snippets, and separate role preparation guides.
+- A generated bank of **3,100 questions** with topic, subtopic, four difficulty levels, options, answers, explanations, company and role tags, and optional language metadata. `generate_questions.py` validates unique question text and answer integrity.
+- Paginated and searchable practice, saved attempts, wrong-answer review, bookmarks, and question issue reports.
+- Ten-question assessments; scores are saved only after submission. Readiness remains “Assessment Required” until three distinct assessment areas have been completed.
+- A read-only SQL workbench using a synthetic sample dataset. SQLite authorizer rules reject writes.
+- An answer-structure rubric for interview practice. It is deterministic local feedback, not an AI evaluation.
+- Curated company preparation themes with resume-skill overlap. The catalog makes no live hiring, salary, or eligibility claims.
+- Responsive layout and activity-based XP and milestones. New accounts have no seeded student progress.
 
-Check the current `frontend/package.json` and `backend/requirements.txt` for the precise dependency versions.
+## Data and privacy
 
-## Repository structure
+All data stays on the device running this server. SQLite data is stored in `data/careeriq.sqlite3`; it is ignored by Git. The default server binds to `127.0.0.1`. For a shared or public deployment, add HTTPS, CSRF protections, rate limits, account recovery, secure secret management, authorization review, backup/deletion tools, and a production database before exposing it to other people.
 
-The project files are contained in the `CareerIQ – AI-Powered Career Intelligence & Placement Analytics Platform/` directory.
+Resume extraction is heuristic and should be reviewed by the student. A section check means a recognizable heading was found, not that its contents were validated. Resume completeness is not placement readiness.
 
-```text
-CareerIQ/
-├── backend/
-│   ├── app/
-│   │   ├── routers/
-│   │   └── services/
-│   ├── tests/
-│   └── requirements.txt
-├── database/
-│   └── schema.sql
-├── docs/
-│   ├── architecture.md
-│   ├── dataset-integration.md
-│   └── setup.md
-├── frontend/
-│   ├── src/
-│   └── package.json
-└── docker-compose.yml
+## Environment options
+
+### Enable Google sign-in
+
+Google sign-in is optional; email and password continue to work when it is not configured. To enable it:
+
+1. In Google Cloud Console, configure the OAuth consent screen and create an OAuth client ID of type **Web application**.
+2. Add the exact local origins you use under **Authorized JavaScript origins**, such as `http://127.0.0.1:8000` and `http://localhost:8000`.
+3. Copy `.env.example` to `.env` beside `server.py` and set `GOOGLE_CLIENT_ID` to the web client ID. Restart CareerIQ.
+4. If the consent screen is in testing mode, add your Google account as a test user.
+
+The client ID is public configuration; a client secret is not used for GIS ID-token sign-in. CareerIQ checks Google's token signature, issuer, audience, expiration, and verified email server-side. Google-only accounts receive a CareerIQ session token just like password accounts. A matching verified Gmail or Google Workspace address can link to an existing account.
+
+```powershell
+$env:CAREERIQ_HOST = '127.0.0.1'
+$env:CAREERIQ_PORT = '8000'
+$env:CAREERIQ_DB = 'C:\path\to\careeriq.sqlite3'
+python server.py
 ```
 
-## Setup
+## Current product boundaries
 
-The repository includes dedicated setup instructions. Start with:
-
-- [Local setup guide](CareerIQ%20%E2%80%93%20AI-Powered%20Career%20Intelligence%20%26%20Placement%20Analytics%20Platform/docs/setup.md)
-- [Architecture documentation](CareerIQ%20%E2%80%93%20AI-Powered%20Career%20Intelligence%20%26%20Placement%20Analytics%20Platform/docs/architecture.md)
-- [Dataset integration guide](CareerIQ%20%E2%80%93%20AI-Powered%20Career%20Intelligence%20%26%20Placement%20Analytics%20Platform/docs/dataset-integration.md)
-
-The application uses separate frontend and backend environment configuration. Copy the relevant `.env.example` files to local environment files and add your own credentials. Never commit real API keys, passwords, or tokens.
-
-## Screenshots and demo
-
-No screenshot assets or verified public demo URL were found in the repository during this review. Add screenshots from a running build and a public demo link once deployment is available; do not use mock screenshots as proof of implemented functionality.
-
-## Testing
-
-A backend test directory is present. Run the test commands documented in the setup guide and add frontend build/type-check verification before presenting a release as production-ready.
-
-## Current limitations to communicate
-
-- Resume and placement recommendations should be checked by the student; they are guidance, not guarantees of selection.
-- Company hiring criteria, openings, and assessment patterns can change and should be refreshed from reliable sources.
-- Do not upload resumes containing sensitive information unless the deployment and data-handling practices are understood.
-
-## Author
-
-**Sonu Kumar Suman** · [GitHub](https://github.com/SonuKumar-suman09) · [Portfolio](https://sonu123.vercel.app/)
+CareerIQ does not execute student-submitted code, contact companies, claim live vacancies, issue notifications, or call an external AI model. These workflows are labeled clearly in the interface rather than simulated as completed services.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f4ee"><meta name="description" content="Build placement readiness from resume evidence and real practice.">
+  <title>CareerIQ — Readiness, built from evidence</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" id="rail">
+      <a class="brand" href="#dashboard"><span class="brand-mark">cq</span><span>Career<span class="brand-light">IQ</span><small>THE PROOF OF READINESS</small></span></a>
+      <div class="workspace-label">YOUR WORKSPACE</div>
+      <nav id="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span>◫</span>Overview</button>
+        <div class="nav-label">BUILD YOUR SIGNAL</div>
+        <button class="nav-item" data-page="resume"><span>↥</span>Resume & evidence <i id="resume-dot"></i></button>
+        <button class="nav-item" data-page="roadmap"><span>⌖</span>Role roadmap</button>
+        <button class="nav-item" data-page="assessment"><span>◷</span>Baseline assessment</button>
+        <div class="nav-label">PRACTICE WITH PURPOSE</div>
+        <button class="nav-item" data-page="practice"><span>▤</span>Question studio</button>
+        <button class="nav-item" data-page="sql"><span>▦</span>SQL workbench</button>
+        <button class="nav-item" data-page="coding"><span>⌘</span>Coding challenges</button>
+        <button class="nav-item" data-page="interview"><span>◉</span>Interview room</button>
+        <div class="nav-label">EXPLORE</div>
+        <button class="nav-item" data-page="companies"><span>⌂</span>Company prep</button>
+        <button class="nav-item" data-page="activity"><span>↗</span>Your progress</button>
+      </nav>
+      <div class="rail-bottom"><div class="privacy-lock">◈ <span>Your profile is private<br>and evidence-led.</span></div><button id="rail-auth" class="rail-signin">Sign in to save progress <span>↗</span></button></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><button class="mobile-menu" id="menu-toggle" aria-label="Open navigation">☰</button><div class="crumb"><span>CareerIQ</span><b>/</b><strong id="crumb-name">Overview</strong></div><div class="top-actions"><span id="sync-state" class="sync"><i></i>Local workspace</span><button class="avatar" id="account-button" aria-label="Account">↗</button></div></header>
+      <div id="app" class="content" aria-live="polite"></div>
+      <footer><span>CareerIQ · Build proof before prediction.</span><span>Private by design <b>·</b> Local-first</span></footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><div class="modal auth-card"><button class="close-modal" data-close="auth-modal" aria-label="Close">×</button><div class="eyebrow">YOUR CAREER, ON YOUR TERMS</div><h2 id="auth-title">Keep your progress.</h2><p>Sign in or create a private account. Your activity starts at zero and grows only as you practice.</p><div class="auth-tabs"><button class="selected" data-auth-mode="register">Create account</button><button data-auth-mode="login">Sign in</button></div><div id="google-auth-wrap" class="google-auth-wrap hidden"><div id="google-button"></div><div class="auth-divider"><span>or continue with email</span></div></div><form id="auth-form"><label id="name-wrap">Your name<input name="name" autocomplete="name" minlength="2" required placeholder="e.g. Alex Morgan"></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></label><button class="btn btn-primary full" type="submit" id="auth-submit">Create private account <span>→</span></button><div class="form-message" id="auth-message"></div></form><small class="fine-print">Local demo server · Passwords are hashed · No external AI is used</small></div></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body></html>

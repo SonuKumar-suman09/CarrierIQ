@@ -1,1 +1,0 @@
-Frontend components for the CareerIQ dashboard.

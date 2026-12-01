@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+data/careeriq.sqlite3
+data/*.sqlite3-wal
+data/*.sqlite3-shm
+.env
+
