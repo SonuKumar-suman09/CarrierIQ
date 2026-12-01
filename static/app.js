@@ -69,7 +69,6 @@ async function startAssessment(kind){try{const data=await api(`/questions?type=$
 async function submitAssessment(){const q=state.assessment.questions;const answers=q.map(x=>({question_id:x.id,answer:state.assessmentAnswers[x.id]||''}));try{const result=await api('/assessment/submit',{method:'POST',body:JSON.stringify({kind:state.assessment.kind,answers})});state.assessment={...result,kind:state.assessment.kind,done:true};await refresh();render()}catch(e){toast(e.message)}}
 function bindPage(){
  if(state.page==='resume'&&state.resume)$('#app').insertAdjacentHTML('beforeend',`<section class="panel form-card" style="margin-top:14px">${renderResumeDetails(state.resume)}</section>`);
- $$('[data-go]').forEach(b=>b.onclick=()=>setPage(b.dataset.go));
  $('#role-select')?.addEventListener('change',saveRole);$('#roadmap-role')?.addEventListener('change',saveRole);
  $('#analyze-resume')?.addEventListener('click',analyzeResume);
  $$('[data-assessment]').forEach(b=>b.onclick=()=>startAssessment(b.dataset.assessment));
@@ -81,7 +80,6 @@ function bindPage(){
  $('#run-sql')?.addEventListener('click',runSql);$$('[data-sql-example]').forEach(b=>b.onclick=()=>$('#sql-editor').value=b.dataset.sqlExample);
  $('#evaluate-answer')?.addEventListener('click',evaluateAnswer);
  $('#company-search')?.addEventListener('input',filterCompanies);$('#company-skill-filter')?.addEventListener('change',filterCompanies);
- $$('[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b)));
 }
 async function saveRole(e){const role=e.target.value;if(!state.token){authPrompt();return}try{await api('/target-role',{method:'POST',body:JSON.stringify({role})});await refresh();toast(role?`Target role set to ${role}.`:'Target role cleared.');render()}catch(err){toast(err.message)}}
 async function analyzeResume(){const msg=$('#resume-message'),file=$('#resume-file')?.files?.[0],text=$('#resume-text')?.value||'';msg.textContent='';if(!file&&!text.trim()){msg.textContent='Choose a file or paste resume text first.';return}if(file&&file.size>2*1024*1024){msg.textContent='This file is larger than 2 MB. Use a smaller file.';return}try{let body={text};if(file){const bytes=new Uint8Array(await file.arrayBuffer());let hex='';for(const b of bytes)hex+=b.toString(16).padStart(2,'0');body={file_name:file.name,hex}}const data=await api('/resume/analyze',{method:'POST',body:JSON.stringify(body)});state.resume=data.resume;await refresh();toast('Resume evidence analyzed.');render()}catch(e){msg.textContent=e.message}}
@@ -102,5 +100,10 @@ async function handleGoogleCredential(response){const msg=$('#auth-message');msg
 async function logout(){try{await api('/logout',{method:'POST',body:'{}'})}catch{}state.token='';sessionStorage.removeItem('ciq-token');state.user=null;state.dashboard=null;state.resume=null;$('#rail-auth').textContent='Sign in to save progress ↗';$('#sync-state').innerHTML='<i></i> Local workspace';setPage('dashboard');toast('Signed out.');}
 document.addEventListener('DOMContentLoaded',async()=>{init();await loadGoogleConfig();await refresh();render();$('#auth-form').addEventListener('submit',submitAuth);$$('[data-auth-mode]').forEach(b=>b.onclick=()=>{setAuthMode(b.dataset.authMode);setupGoogleButton()});$$('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).classList.add('hidden'));$('#rail-auth').onclick=()=>state.user?logout():authPrompt();$('#account-button').onclick=()=>state.user?logout():authPrompt();$('#menu-toggle').onclick=()=>$('#rail').classList.toggle('open')});
 function init(){
- document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav)setPage(nav.dataset.page)});
+ document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-page]');
+  if(nav){if(nav.tagName==='A')e.preventDefault();setPage(nav.dataset.page);return}
+  const go=e.target.closest('[data-go]');if(go){setPage(go.dataset.go);return}
+  const action=e.target.closest('[data-action]');if(action){handleAction(action);return}
+ });
 }

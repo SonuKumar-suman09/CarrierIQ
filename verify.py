@@ -1,5 +1,6 @@
 """Run an isolated end-to-end smoke check: python verify.py"""
 import json
+import re
 import secrets
 import tempfile
 import threading
@@ -49,6 +50,14 @@ def main():
             finally:
                 server.GOOGLE_CLIENT_ID=old_client_id; server.google_claims=old_verifier
             checks.append(('Static app entry point',request('/')[0]==200))
+            html=(server.STATIC/'index.html').read_text(encoding='utf-8')
+            js=(server.STATIC/'app.js').read_text(encoding='utf-8')
+            nav_pages=set(re.findall(r'data-page="([^"]+)"',html))
+            render_pages=set(re.findall(r'const pages=\{([^}]+)\}',js)[0].replace(' ', '').split(','))
+            render_pages={item.split(':',1)[0] for item in render_pages if ':' in item}
+            actions=set(re.findall(r'data-action="([^"]+)"',js))
+            handled_actions=set(re.findall(r"action==='([^']+)'",js))
+            checks.append(('Every navigation destination and delegated action is wired',nav_pages<=render_pages and actions<=handled_actions and "closest('[data-page]')" in js and "closest('[data-go]')" in js and "closest('[data-action]')" in js and 'data-page="dashboard"' in html and 'href="/"' in html))
             test_email=f'{secrets.token_hex(5)}@example.test'; test_password='correct horse battery staple'
             _,auth=request('/api/register',{'name':'Smoke Student','email':test_email,'password':test_password})
             token=auth['token']; zero=request('/api/dashboard',token=token)[1]
