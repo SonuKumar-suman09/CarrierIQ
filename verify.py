@@ -58,6 +58,7 @@ def main():
             actions=set(re.findall(r'data-action="([^"]+)"',js))
             handled_actions=set(re.findall(r"action==='([^']+)'",js))
             checks.append(('Every navigation destination and delegated action is wired',nav_pages<=render_pages and actions<=handled_actions and "closest('[data-page]')" in js and "closest('[data-go]')" in js and "closest('[data-action]')" in js and 'data-page="dashboard"' in html and 'href="/"' in html))
+            checks.append(('Create-account button opens a live registration form', 'data-action="auth"' in js and "if(action==='auth')return authPrompt()" in js and 'id="auth-form"' in html and "addEventListener('submit',submitAuth)" in js and "api(mode==='register'?'/register':'/login'" in js))
             test_email=f'{secrets.token_hex(5)}@example.test'; test_password='correct horse battery staple'
             _,auth=request('/api/register',{'name':'Smoke Student','email':test_email,'password':test_password})
             token=auth['token']; zero=request('/api/dashboard',token=token)[1]

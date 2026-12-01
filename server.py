@@ -241,7 +241,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(404,{"error":"Route not found"})
         candidate = (STATIC / ("index.html" if path=="/" else path.lstrip("/"))).resolve()
         if not candidate.is_relative_to(STATIC.resolve()) or not candidate.is_file(): return self.send_json(404,{"error":"Not found"})
-        raw=candidate.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(candidate))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
+        raw=candidate.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(candidate))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
     def dashboard(self, db, user):
         uid=user["id"]; totals=db.execute("SELECT COUNT(*) attempts, COALESCE(SUM(correct),0) correct FROM attempts WHERE user_id=?",(uid,)).fetchone(); assessments=db.execute("SELECT kind,score,total FROM assessments WHERE user_id=?",(uid,)).fetchall(); interview_count=db.execute("SELECT COUNT(*) FROM interview_sessions WHERE user_id=?",(uid,)).fetchone()[0]
         questions=json.loads(QUESTIONS_PATH.read_text(encoding="utf-8")); topics={q['id']:q['topic'] for q in questions}; stats={}
