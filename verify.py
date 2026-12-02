@@ -33,6 +33,8 @@ def main():
                     except ValueError: data=raw.decode(errors='replace')
                     return response.status,data
             except urllib.error.HTTPError as exc: return exc.code,json.loads(exc.read())
+        def response_headers(path):
+            with urllib.request.urlopen(base+path,timeout=8) as response: return response.headers
         try:
             bank=json.loads(server.QUESTIONS_PATH.read_text(encoding='utf-8'))
             normalized={tuple(''.join(c.lower() if c.isalnum() else ' ' for c in q['question']).split()) for q in bank}
@@ -50,8 +52,13 @@ def main():
             finally:
                 server.GOOGLE_CLIENT_ID=old_client_id; server.google_claims=old_verifier
             checks.append(('Static app entry point',request('/')[0]==200))
+            static_headers=response_headers('/'); api_headers=response_headers('/api/health')
+            checks.append(('Static and API responses include browser security headers',static_headers.get('X-Content-Type-Options')=='nosniff' and static_headers.get('Content-Security-Policy') and api_headers.get('X-Frame-Options')=='DENY'))
             html=(server.STATIC/'index.html').read_text(encoding='utf-8')
             js=(server.STATIC/'app.js').read_text(encoding='utf-8')
+            theme=(server.STATIC/'theme.js').read_text(encoding='utf-8')
+            css=(server.STATIC/'styles.css').read_text(encoding='utf-8')
+            checks.append(('Light and dark theme toggle loads before styles and persists preference','/theme.js' in html and 'ciq-theme' in theme and 'data-theme="dark"' in css and 'toggleTheme' in js))
             nav_pages=set(re.findall(r'data-page="([^"]+)"',html))
             render_pages=set(re.findall(r'const pages=\{([^}]+)\}',js)[0].replace(' ', '').split(','))
             render_pages={item.split(':',1)[0] for item in render_pages if ':' in item}
@@ -86,9 +93,13 @@ def main():
             _,auth=request('/api/register',{'name':'Smoke Student','email':test_email,'password':test_password})
             token=auth['token']; zero=request('/api/dashboard',token=token)[1]
             checks.append(('New account starts with zero progress',zero['questions_attempted']==0 and zero['assessment_count']==0 and zero['placement_readiness'] is None))
+            checks.append(('Authentication bounds oversized passwords before hashing',request('/api/register',{'name':'Oversize','email':f'{secrets.token_hex(5)}@example.test','password':'x'*257})[0]==400 and request('/api/login',{'email':test_email,'password':'x'*257})[0]==401))
             profile='Alex Morgan\nalex@example.com\nEDUCATION\nB.Tech Computer Science, North Institute, CGPA: 8.1, 2025\nSKILLS\nPython SQL React\nPROJECTS\nCampus planning portal built with Python and React\nEXPERIENCE\nSoftware intern'
-            r=request('/api/resume/analyze',{'text':profile},token)[1]['resume']
+            resume_response=request('/api/resume/analyze',{'text':profile,'job_description':'Python SQL React Java data analyst dashboard'},token)[1]
+            r=resume_response['resume']
             checks.append(('Resume facts and missing-data labels',r['name']=='Alex Morgan' and {'Python','SQL','React'}.issubset(r['skills']) and 'Java' not in r['skills'] and r['education_details']['cgpa']=='8.1' and r['education_details']['percentage']=='Not mentioned in resume' and r['sections']['Projects']))
+            ats=resume_response['ats']
+            checks.append(('Evidence-based resume and job match scores persist without returning raw resume text',ats['overall_score']<=100 and ats['job_match_score'] is not None and {'python','sql','react'}<=set(ats['matched_keywords']) and 'java' in ats['missing_keywords'] and 'raw_text' not in resume_response and len(request('/api/resume/history',token=token)[1]['items'])==1))
             sparse=request('/api/resume/analyze',{'text':'Jordan Lee\njordan@example.com\nSkills: JavaScript, SQL. I am seeking a first role and learning web development.'},token)[1]['resume']
             checks.append(('Resume without project, CGPA, or Java stays explicit',not sparse['sections']['Projects'] and sparse['projects']=='Not mentioned in resume' and sparse['education_details']['cgpa']=='Not mentioned in resume' and 'Java' not in sparse['skills'] and 'JavaScript' in sparse['skills']))
             checks.append(('Invalid resume upload rejected by API',request('/api/resume/analyze',{'file_name':'resume.exe','hex':'74657374'},token)[0]==400))
@@ -126,11 +137,16 @@ def main():
                 last=request('/api/assessment/submit',{'kind':kind,'answers':[{'question_id':q['id'],'answer':q['correct_answer']} for q in questions]},token)[1]
             dashboard=request('/api/dashboard',token=token)[1]
             checks.append(('Assessment scores saved and readiness gate opens after 3 areas',last['score']==10 and dashboard['assessment_count']==3 and dashboard['placement_readiness'] is not None))
+            checks.append(('Dashboard practice counters reflect account-scoped completed submissions',dashboard['coding_problems']==0 and dashboard['sql_problems']>=1 and dashboard['resume_analysis_count']==2))
             interview=request('/api/interview/evaluate',{'answer':'For example, I reviewed the slow query plan, added a measured index, and improved response time from 900ms to 240ms. I compared the result under the same workload.','kind':'Technical','role':'Backend Developer'},token)
             request('/api/interview/save',{'kind':'Technical','answer':'A real interview reflection.'},token)
             checks.append(('Interview rubric and saved activity',interview[0]==200 and 0<=interview[1]['score']<=10 and request('/api/dashboard',token=token)[1]['interview_sessions']==1))
             checks.append(('Company preparation catalog',len(request('/api/companies')[1]['items'])>=5))
             checks.append(('Logout and login',request('/api/logout',{},token)[0]==200 and request('/api/me',token=token)[0]==401 and request('/api/login',{'email':test_email,'password':test_password})[0]==200))
+            import time
+            server._RATE_BUCKETS[('auth','127.0.0.1')]=[time.monotonic()]*12
+            checks.append(('Authentication throttling returns 429 after the configured limit',request('/api/login',{'email':test_email,'password':'bad'})[0]==429))
+            server._RATE_BUCKETS.pop(('auth','127.0.0.1'),None)
         finally:
             http.shutdown(); http.server_close()
     for title,ok in checks: print(f"{'PASS' if ok else 'FAIL'}  {title}")

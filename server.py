@@ -47,6 +47,10 @@ JUDGE0_RAPIDAPI_KEY = os.environ.get("JUDGE0_RAPIDAPI_KEY", "").strip()
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-5-mini").strip()
 MAX_BODY = 5 * 1024 * 1024
+MAX_RESUME_BYTES = 2 * 1024 * 1024
+MAX_EXTRACTED_RESUME_BYTES = 8 * 1024 * 1024
+_RATE_LOCK=threading.Lock()
+_RATE_BUCKETS={}
 SKILLS = ["Python", "Java", "C++", "C", "C#", "JavaScript", "TypeScript", "SQL", "PostgreSQL", "MySQL", "MongoDB", "React", "Node.js", "FastAPI", "Django", "Flask", "HTML", "CSS", "Tailwind", "Pandas", "NumPy", "scikit-learn", "TensorFlow", "PyTorch", "Machine Learning", "Deep Learning", "NLP", "Git", "Docker", "AWS", "Azure", "Linux", "DSA", "Data Structures", "Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks", "Power BI", "Tableau", "Excel", "Figma"]
 def read_json(path, fallback=None):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else (fallback if fallback is not None else [])
@@ -75,6 +79,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, password_hash TEXT NOT NULL, target_role TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, google_sub TEXT UNIQUE);
         CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS resumes(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, raw_text TEXT NOT NULL, analysis TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS resume_evaluations(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,resume_id INTEGER REFERENCES resumes(id) ON DELETE SET NULL,job_description TEXT NOT NULL,result TEXT NOT NULL,created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, question_id INTEGER NOT NULL, chosen TEXT NOT NULL, correct INTEGER NOT NULL, seconds INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS assessments(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, score REAL NOT NULL, total INTEGER NOT NULL, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS assessment_question_bank(id INTEGER PRIMARY KEY,normalized_question TEXT NOT NULL UNIQUE,question TEXT NOT NULL,options TEXT NOT NULL,correct_answer TEXT NOT NULL,topic TEXT NOT NULL,difficulty TEXT NOT NULL,question_type TEXT NOT NULL,category TEXT NOT NULL,content TEXT NOT NULL);
@@ -226,25 +231,65 @@ def extract_resume(text: str) -> dict:
     list_facts = lambda key: section_text[key][:30] if section_text[key] else []
     return {"name": name or "Not mentioned in resume", "email": email.group(0) if email else "Not mentioned in resume", "phone": phone.group(0).strip() if phone else "Not mentioned in resume", "linkedin": next((u for u in links if "linkedin" in u.lower()), "Not mentioned in resume"), "github": next((u for u in links if "github" in u.lower()), "Not mentioned in resume"), "links": list(dict.fromkeys(links)), "location": "Not mentioned in resume", "skills": found, "skill_evidence": snippets, "sections": sections, "education_details": {"degree": evidence_or_missing(degree), "branch": "Not mentioned in resume", "university_or_college": evidence_or_missing(institution, 1), "cgpa": evidence_or_missing(cgpa, 1), "percentage": evidence_or_missing(percentage, 0), "graduation_year": evidence_or_missing(year, 0)}, "projects": list_facts("projects") or "Not mentioned in resume", "experience": list_facts("experience") or "Not mentioned in resume", "certifications": list_facts("certifications") or "Not mentioned in resume", "achievements": list_facts("achievements") or "Not mentioned in resume", "publications_patents": list_facts("publications") or "Not mentioned in resume", "resume_score": None, "score_note": "Resume completeness observations only; no employability score is inferred."}
 
+def analyze_resume_match(text: str, analysis: dict, job_description: str = "") -> dict:
+    """Transparent deterministic evidence checks; this is not a commercial ATS or employability score."""
+    headings = analysis.get("sections", {})
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    long_lines = min(8, sum(1 for line in lines if len(line) > 180))
+    formatting = max(0, min(25, 8 + 2 * sum(bool(v) for v in headings.values()) + (2 if analysis.get("email") != "Not mentioned in resume" else 0) + (1 if analysis.get("links") else 0) + (2 if lines and long_lines == 0 else 0) - long_lines))
+    skills_score = min(20, len(analysis.get("skills", [])) * 2)
+    experience_score = 10 if headings.get("Experience") else 0
+    projects_score = 10 if headings.get("Projects") and analysis.get("projects") != "Not mentioned in resume" else 0
+    education_score = (3 if headings.get("Education") else 0) + (2 if headings.get("Certifications") else 0)
+    words = re.findall(r"[a-z][a-z0-9+#.]{1,}", text.casefold())
+    resume_keywords = {w for w in words if len(w) > 2}
+    jd_words = re.findall(r"[a-z][a-z0-9+#.]{1,}", job_description.casefold())
+    stop = {"this","that","with","from","your","have","will","into","role","team","work","years","year","using","ability","strong","including","required","preferred","responsibilities","experience","skills","candidate","looking"}
+    jd_terms = list(dict.fromkeys(w for w in jd_words if len(w)>2 and w not in stop))
+    matched = [w for w in jd_terms if w in resume_keywords]
+    missing = [w for w in jd_terms if w not in resume_keywords]
+    keyword_score = round(30 * len(matched) / len(jd_terms)) if jd_terms else min(30, len(resume_keywords))
+    job_match = round(100 * len(matched) / len(jd_terms)) if jd_terms else None
+    overall = min(100, formatting + keyword_score + skills_score + experience_score + projects_score + education_score)
+    recommendations = [f"Add a clearly labeled {label.lower()} section if you have relevant content." for label, exists in headings.items() if not exists]
+    if missing and job_description: recommendations.append("Review these job-description terms and include them only where your experience supports them: " + ", ".join(missing[:12]) + ".")
+    if not analysis.get("skills"): recommendations.append("Make technical skills explicit in a dedicated section if applicable.")
+    relevant = [skill for skill in analysis.get("skills", []) if job_description and re.search(r"\b"+re.escape(skill.casefold())+r"\b",job_description.casefold())]
+    return {"overall_score":overall,"formatting_score":formatting,"keyword_score":keyword_score,"skills_score":skills_score,"experience_score":experience_score,"project_score":projects_score,"education_certifications_score":education_score,"job_match_score":job_match,"matched_keywords":matched[:40],"missing_keywords":missing[:40],"relevant_skills":relevant if job_description else list(analysis.get("skills",[])),"skill_gaps":[w for w in missing if w in {s.casefold() for s in SKILLS}][:40],"recommendations":recommendations[:12],"method":"Transparent CareerIQ heuristic based on extracted text and section evidence. Not a commercial ATS score or hiring prediction.","job_description_provided":bool(job_description.strip())}
+
 def extract_file(name: str, raw: bytes) -> str:
+    if not isinstance(raw,bytes) or len(raw)>MAX_RESUME_BYTES: raise ValueError("Resume files must be 2 MB or smaller.")
     suffix = Path(name).suffix.lower()
-    if suffix in (".txt", ".md"): return raw.decode("utf-8-sig", errors="replace")
+    if suffix in (".txt", ".md"):
+        if b"\x00" in raw: raise ValueError("This text file contains binary data.")
+        try:return raw.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:raise ValueError("This text file must use UTF-8 encoding.") from exc
     if suffix == ".docx":
-        with zipfile.ZipFile(BytesIO(raw)) as z:
-            root = ET.fromstring(z.read("word/document.xml"))
+        if not raw.startswith(b"PK\x03\x04"):raise ValueError("The DOCX file signature is invalid.")
+        try:
+            with zipfile.ZipFile(BytesIO(raw)) as z:
+                infos=z.infolist()
+                if len(infos)>200 or sum(x.file_size for x in infos)>MAX_EXTRACTED_RESUME_BYTES:raise ValueError("The DOCX archive expands beyond the safe size limit.")
+                document=next((x for x in infos if x.filename=="word/document.xml"),None)
+                if not document or document.file_size>MAX_EXTRACTED_RESUME_BYTES:raise ValueError("The DOCX document is missing or too large.")
+                root = ET.fromstring(z.read(document))
+        except (zipfile.BadZipFile,KeyError,ET.ParseError,RuntimeError) as exc:raise ValueError("This DOCX file is damaged or invalid.") from exc
         return "\n".join(t.text or "" for t in root.iter() if t.tag.endswith("}t"))
     if suffix == ".pdf":
+        if not raw.startswith(b"%PDF-") or b"%%EOF" not in raw[-2048:]:raise ValueError("The PDF file signature is invalid or incomplete.")
         # Extract readable literal text from uncompressed PDF text operators.
         import zlib
-        chunks = []
-        for match in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw, re.S):
+        chunks = []; extracted=0
+        for index,match in enumerate(re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw, re.S)):
+            if index>=128:break
             block = match.group(1)
-            try: block = zlib.decompress(block)
+            try: block = zlib.decompressobj().decompress(block,max(1,MAX_EXTRACTED_RESUME_BYTES-extracted))
             except zlib.error: pass
             for item in re.findall(rb"\(((?:\\.|[^\\)])*)\)\s*Tj", block):
-                chunks.append(re.sub(rb"\\([()\\])", rb"\1", item).decode("utf-8", errors="replace"))
+                value=re.sub(rb"\\([()\\])", rb"\1", item).decode("utf-8", errors="replace");chunks.append(value);extracted+=len(value.encode("utf-8"))
             for group in re.findall(rb"\[(.*?)\]\s*TJ", block, re.S):
-                chunks.extend(x.decode("utf-8", errors="replace") for x in re.findall(rb"\(((?:\\.|[^\\)])*)\)", group))
+                values=[x.decode("utf-8", errors="replace") for x in re.findall(rb"\(((?:\\.|[^\\)])*)\)", group)];chunks.extend(values);extracted+=sum(len(x.encode("utf-8")) for x in values)
+            if extracted>=MAX_EXTRACTED_RESUME_BYTES:break
         text = " ".join(chunks)
         if not text.strip(): raise ValueError("This PDF has no readable text layer. Run OCR or paste its text to analyze it.")
         return text
@@ -265,7 +310,27 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args): print(f"[{self.log_date_time_string()}] {fmt % args}")
     def send_json(self, code, data):
         raw = json.dumps(data, ensure_ascii=False).encode()
-        self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
+        self.send_response(code); self.security_headers(); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
+    def security_headers(self):
+        self.send_header("X-Content-Type-Options","nosniff");self.send_header("X-Frame-Options","DENY");self.send_header("Referrer-Policy","strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy","camera=(self), microphone=(self), geolocation=()")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://api.openai.com https://ce.judge0.com https://judge0-ce.p.rapidapi.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+    def rate_limit(self,scope,limit,window):
+        address=self.client_address[0] if self.client_address else "unknown"; key=(scope,address); current=time.monotonic()
+        with _RATE_LOCK:
+            hits=[stamp for stamp in _RATE_BUCKETS.get(key,[]) if current-stamp<window]
+            if len(hits)>=limit:
+                _RATE_BUCKETS[key]=hits;self.send_response(429);self.security_headers();self.send_header("Retry-After",str(max(1,int(window-(current-hits[0])))));self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Cache-Control","no-store");self.end_headers();self.wfile.write(b'{"error":"Too many requests. Wait briefly and try again."}');return False
+            hits.append(current);_RATE_BUCKETS[key]=hits
+            if len(_RATE_BUCKETS)>5000:
+                for bucket in list(_RATE_BUCKETS)[:1000]:
+                    if not _RATE_BUCKETS[bucket] or current-_RATE_BUCKETS[bucket][-1]>window:_RATE_BUCKETS.pop(bucket,None)
+        return True
+    def origin_allowed(self):
+        origin=self.headers.get("Origin")
+        if not origin:return True
+        host=self.headers.get("Host","")
+        return origin.rstrip("/") in (f"http://{host}",f"https://{host}")
     def body(self):
         n = int(self.headers.get("Content-Length", 0))
         if n > MAX_BODY: raise ValueError("Request is too large (5 MB maximum).")
@@ -415,6 +480,9 @@ class Handler(BaseHTTPRequestHandler):
                 if path=="/api/resume":
                     row=db.execute("SELECT analysis,created_at FROM resumes WHERE user_id=? ORDER BY id DESC LIMIT 1",(user["id"],)).fetchone()
                     return self.send_json(200,{"resume":json.loads(row["analysis"]),"created_at":row["created_at"]} if row else {"resume":None})
+                if path=="/api/resume/history":
+                    rows=db.execute("SELECT id,result,created_at,CASE WHEN job_description='' THEN 0 ELSE 1 END has_job_description FROM resume_evaluations WHERE user_id=? ORDER BY id DESC LIMIT 25",(user["id"],)).fetchall()
+                    return self.send_json(200,{"items":[{"id":r["id"],"result":json.loads(r["result"]),"created_at":r["created_at"],"has_job_description":bool(r["has_job_description"])} for r in rows]})
                 if path=="/api/bookmarks":
                     ids=[r[0] for r in db.execute("SELECT question_id FROM bookmarks WHERE user_id=?",(user["id"],))]
                     return self.send_json(200,{"ids":ids})
@@ -432,20 +500,27 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(404,{"error":"Route not found"})
         candidate = (STATIC / ("index.html" if path=="/" else path.lstrip("/"))).resolve()
         if not candidate.is_relative_to(STATIC.resolve()) or not candidate.is_file(): return self.send_json(404,{"error":"Not found"})
-        raw=candidate.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(candidate))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
+        raw=candidate.read_bytes(); self.send_response(200); self.security_headers(); self.send_header("Content-Type",mimetypes.guess_type(str(candidate))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
     def dashboard(self, db, user):
         uid=user["id"]; totals=db.execute("SELECT COUNT(*) attempts, COALESCE(SUM(correct),0) correct FROM attempts WHERE user_id=?",(uid,)).fetchone(); assessments=db.execute("SELECT kind,score,total FROM assessments WHERE user_id=?",(uid,)).fetchall(); interview_count=db.execute("SELECT COUNT(*) FROM interview_sessions WHERE user_id=?",(uid,)).fetchone()[0]
+        coding_solved=db.execute("SELECT COUNT(DISTINCT problem_id) FROM coding_submissions WHERE user_id=? AND mode='submit' AND status='Accepted'",(uid,)).fetchone()[0]
+        sql_completed=db.execute("SELECT COUNT(DISTINCT problem_id) FROM sql_submissions WHERE user_id=? AND status='Accepted'",(uid,)).fetchone()[0]
+        company_mocks=db.execute("SELECT COUNT(*),COALESCE(AVG(100.0*score/NULLIF(total,0)),0) FROM company_mock_submissions WHERE user_id=?",(uid,)).fetchone()
+        resume_count=db.execute("SELECT COUNT(*) FROM resume_evaluations WHERE user_id=?",(uid,)).fetchone()[0]
         questions=json.loads(QUESTIONS_PATH.read_text(encoding="utf-8")); topics={q['id']:q['topic'] for q in questions}; stats={}
         for row in db.execute("SELECT question_id,correct FROM attempts WHERE user_id=?",(uid,)):
             topic=topics.get(row['question_id'])
             if topic: stats.setdefault(topic,[0,0]); stats[topic][0]+=1; stats[topic][1]+=row['correct']
         weak=sorted((topic for topic,(count,right) in stats.items() if count>=3 and right/count<.6),key=lambda t:stats[t][1]/stats[t][0])[:5]
         assessed_kinds={r['kind'] for r in assessments}; readiness=round(sum(r['score']/r['total']*100 for r in assessments)/len(assessments)) if len(assessments)>=3 and len(assessed_kinds)>=3 else None
-        return {"questions_attempted":totals["attempts"],"questions_correct":totals["correct"],"accuracy":round(100*totals["correct"]/totals["attempts"],1) if totals["attempts"] else None,"assessment_count":len(assessments),"coding_problems":0,"interview_sessions":interview_count,"placement_readiness":readiness,"target_role":user["target_role"] or None,"weak_topics":weak}
+        return {"questions_attempted":totals["attempts"],"questions_correct":totals["correct"],"accuracy":round(100*totals["correct"]/totals["attempts"],1) if totals["attempts"] else None,"assessment_count":len(assessments),"coding_problems":coding_solved,"sql_problems":sql_completed,"company_mock_count":company_mocks[0],"company_mock_average":round(company_mocks[1],1) if company_mocks[0] else None,"resume_analysis_count":resume_count,"interview_sessions":interview_count,"placement_readiness":readiness,"target_role":user["target_role"] or None,"weak_topics":weak}
     def do_POST(self):
+        path=urlparse(self.path).path
+        if path.startswith("/api/") and not self.origin_allowed():return self.send_json(403,{"error":"Cross-origin requests are not accepted."})
+        limits={"/api/login":("auth",12,900),"/api/register":("auth",12,900),"/api/auth/google":("auth",12,900),"/api/resume/analyze":("resume",6,60),"/api/interview/turn":("ai-interview",10,60),"/api/coding/run":("compiler",12,60),"/api/coding/hint":("ai-hint",10,60),"/api/sql/execute":("sql",40,60)}
+        if path in limits and not self.rate_limit(*limits[path]):return
         try: payload=self.body()
         except Exception as e: return self.send_json(400,{"error":str(e)})
-        path=urlparse(self.path).path
         if path in ("/api/coding/run","/api/coding/hint"):
             try:
                 with connect() as db: user=self.auth(db)
@@ -484,19 +559,26 @@ class Handler(BaseHTTPRequestHandler):
                     return self.issue_session(db,user["id"],profile)
                 if path=="/api/register":
                     name=str(payload.get("name","")).strip()[:100]; email=str(payload.get("email","")).strip().lower(); password=str(payload.get("password",""))
+                    if len(password)>256:return self.send_json(400,{"error":"Password must be 256 characters or fewer."})
                     if len(name)<2 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",email) or len(password)<10: return self.send_json(400,{"error":"Enter a name, valid email, and password of at least 10 characters."})
                     salt=secrets.token_hex(16); cur=db.execute("INSERT INTO users(name,email,salt,password_hash,created_at) VALUES(?,?,?,?,?)",(name,email,salt,pw_hash(password,salt),now())); uid=cur.lastrowid
                     return self.issue_session(db,uid,{"id":uid,"name":name,"email":email,"target_role":""})
                 if path=="/api/login":
+                    password=str(payload.get("password",""))
+                    if len(password)>256:return self.send_json(401,{"error":"Email or password is incorrect."})
                     user=db.execute("SELECT * FROM users WHERE email=?",(str(payload.get("email"," ")).strip().lower(),)).fetchone()
-                    if not user or not hmac.compare_digest(user["password_hash"],pw_hash(str(payload.get("password","")),user["salt"])): return self.send_json(401,{"error":"Email or password is incorrect."})
+                    if not user or not hmac.compare_digest(user["password_hash"],pw_hash(password,user["salt"])): return self.send_json(401,{"error":"Email or password is incorrect."})
                     return self.issue_session(db,user["id"],{"id":user["id"],"name":user["name"],"email":user["email"],"target_role":user["target_role"]})
                 user=self.auth(db)
                 if path=="/api/assessment/start": return self.start_assessment(db,user,payload)
                 if path=="/api/assessment/progress": return self.save_assessment_progress(db,user,payload)
                 if not user and path=="/api/resume/analyze":
                     text=extract_file(payload["file_name"],bytes.fromhex(payload.get("hex",""))) if payload.get("file_name") else str(payload.get("text",""))
-                    return self.send_json(200,{"resume":extract_resume(text),"created_at":now(),"saved":False})
+                    if len(text.encode("utf-8"))>MAX_RESUME_BYTES:return self.send_json(400,{"error":"Resume text must be 2 MB or smaller."})
+                    job_description=str(payload.get("job_description"," ")).strip()
+                    if len(job_description)>20000:return self.send_json(400,{"error":"Job description must be 20,000 characters or fewer."})
+                    analysis=extract_resume(text)
+                    return self.send_json(200,{"resume":analysis,"ats":analyze_resume_match(text,analysis,job_description),"created_at":now(),"saved":False})
                 if not user and path=="/api/attempt":
                     q=self.find_question(int(payload.get("question_id",0)))
                     if not q:return self.send_json(404,{"error":"Question not found"})
@@ -525,7 +607,13 @@ class Handler(BaseHTTPRequestHandler):
                     if payload.get("file_name"):
                         raw=bytes.fromhex(payload.get("hex", "")); text=extract_file(payload["file_name"],raw)
                     else: text=str(payload.get("text",""))
-                    analysis=extract_resume(text); db.execute("INSERT INTO resumes(user_id,raw_text,analysis,created_at) VALUES(?,?,?,?)",(uid,text,json.dumps(analysis,ensure_ascii=False),now())); return self.send_json(200,{"resume":analysis})
+                    if len(text.encode("utf-8"))>MAX_RESUME_BYTES:return self.send_json(400,{"error":"Resume text must be 2 MB or smaller."})
+                    job_description=str(payload.get("job_description"," ")).strip()
+                    if len(job_description)>20000:return self.send_json(400,{"error":"Job description must be 20,000 characters or fewer."})
+                    analysis=extract_resume(text); result=analyze_resume_match(text,analysis,job_description); created=now()
+                    cur=db.execute("INSERT INTO resumes(user_id,raw_text,analysis,created_at) VALUES(?,?,?,?)",(uid,text,json.dumps(analysis,ensure_ascii=False),created))
+                    db.execute("INSERT INTO resume_evaluations(user_id,resume_id,job_description,result,created_at) VALUES(?,?,?,?,?)",(uid,cur.lastrowid,job_description,json.dumps(result,ensure_ascii=False),created))
+                    return self.send_json(200,{"resume":analysis,"ats":result,"created_at":created,"saved":True})
                 if path=="/api/attempt":
                     qid=int(payload.get("question_id",0)); q=self.find_question(qid)
                     if not q:return self.send_json(404,{"error":"Question not found"})
