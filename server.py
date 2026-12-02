@@ -133,16 +133,17 @@ def select_assessment_questions(db, user_id=None, seen_ids=None):
         # Legacy baseline attempts only wrote to attempts, so include them too.
         seen.update(r[0] for r in db.execute("SELECT DISTINCT question_id FROM attempts WHERE user_id=?",(user_id,)))
     targets={"Aptitude":["Easy","Easy"],"Logical Reasoning":["Easy","Medium"],"Verbal Ability":["Easy","Medium"],"Quantitative Ability":["Medium","Hard"],"Technical Fundamentals":["Medium","Hard"]}
-    chosen=[]; used=set(seen)
+    chosen=[]; used=set(seen); used_topics=set()
     for category,difficulties in targets.items():
         for difficulty in difficulties:
-            row=db.execute("SELECT id,content FROM assessment_question_bank WHERE category=? AND difficulty=? AND id NOT IN (%s) ORDER BY RANDOM() LIMIT 1" % (",".join("?" for _ in used) or "-1"),(category,difficulty,*sorted(used))).fetchone()
+            excluded_ids=",".join("?" for _ in used) or "-1"; excluded_topics=",".join("?" for _ in used_topics) or "-1"
+            row=db.execute("SELECT id,content,topic FROM assessment_question_bank WHERE category=? AND difficulty=? AND id NOT IN (%s) AND topic NOT IN (%s) ORDER BY RANDOM() LIMIT 1" % (excluded_ids,excluded_topics),(category,difficulty,*sorted(used),*sorted(used_topics))).fetchone()
             if row is None:
-                row=db.execute("SELECT id,content FROM assessment_question_bank WHERE category=? AND id NOT IN (%s) ORDER BY RANDOM() LIMIT 1" % (",".join("?" for _ in used) or "-1"),(category,*sorted(used))).fetchone()
+                row=db.execute("SELECT id,content,topic FROM assessment_question_bank WHERE category=? AND id NOT IN (%s) AND topic NOT IN (%s) ORDER BY RANDOM() LIMIT 1" % (excluded_ids,excluded_topics),(category,*sorted(used),*sorted(used_topics))).fetchone()
             if row is None:
                 available=db.execute("SELECT COUNT(DISTINCT category) FROM assessment_question_bank WHERE id NOT IN (%s)" % (",".join("?" for _ in used) or "-1"),tuple(sorted(used))).fetchone()[0]
                 return None,{"error":f"There are not enough unseen questions left in {category} for a fresh baseline. Your history has been kept; no questions were repeated.","category":category,"unseen_categories":available}
-            used.add(row["id"]); question=json.loads(row["content"]); question["assessment_category"]=category; chosen.append(question)
+            used.add(row["id"]); used_topics.add(row["topic"]); question=json.loads(row["content"]); question["assessment_category"]=category; chosen.append(question)
     secrets.SystemRandom().shuffle(chosen)
     return chosen,None
 

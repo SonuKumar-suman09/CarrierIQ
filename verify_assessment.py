@@ -21,7 +21,7 @@ def main():
             _,first=req('/api/assessment/start',{},token);a=first['attempt'];qs=a['questions'];ids=[q['id'] for q in qs]
             categories={c:sum(q['assessment_category']==c for q in qs) for c in ['Aptitude','Logical Reasoning','Verbal Ability','Quantitative Ability','Technical Fundamentals']}
             normalized=[' '.join(''.join(ch.lower() if ch.isalnum() else ' ' for ch in q['question']).split()) for q in qs]
-            checks.append(('10 unique questions with balanced topic/difficulty mix',len(qs)==10 and len(set(ids))==10 and len(set(normalized))==10 and all(n==2 for n in categories.values()) and sum(q['difficulty']=='Easy' for q in qs)==4 and sum(q['difficulty']=='Medium' for q in qs)==4 and sum(q['difficulty'] in ('Hard','Expert') for q in qs)==2))
+            checks.append(('10 unique questions with distinct topics and balanced category/difficulty mix',len(qs)==10 and len(set(ids))==10 and len(set(normalized))==10 and len({q["topic"] for q in qs})==10 and all(n==2 for n in categories.values()) and sum(q['difficulty']=='Easy' for q in qs)==4 and sum(q['difficulty']=='Medium' for q in qs)==4 and sum(q['difficulty'] in ('Hard','Expert') for q in qs)==2))
             correct=next(x for x in server.read_json(server.QUESTIONS_PATH) if x['id']==ids[0])['correct_answer']
             code,progress=req('/api/assessment/progress',{'attempt_id':a['attempt_id'],'answers':{str(ids[0]):correct},'skipped':[ids[1]],'current_index':5},token)
             _,restored=req('/api/assessment/current',token=token);active=restored['attempt']
