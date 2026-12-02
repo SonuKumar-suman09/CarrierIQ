@@ -77,6 +77,9 @@ def init_db():
         CREATE TABLE IF NOT EXISTS resumes(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, raw_text TEXT NOT NULL, analysis TEXT NOT NULL, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, question_id INTEGER NOT NULL, chosen TEXT NOT NULL, correct INTEGER NOT NULL, seconds INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS assessments(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, score REAL NOT NULL, total INTEGER NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS assessment_question_bank(id INTEGER PRIMARY KEY,normalized_question TEXT NOT NULL UNIQUE,question TEXT NOT NULL,options TEXT NOT NULL,correct_answer TEXT NOT NULL,topic TEXT NOT NULL,difficulty TEXT NOT NULL,question_type TEXT NOT NULL,category TEXT NOT NULL,content TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS assessment_runs(id TEXT PRIMARY KEY,user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,kind TEXT NOT NULL,question_ids TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'in_progress',score INTEGER,total INTEGER,started_at TEXT NOT NULL,completed_at TEXT,current_index INTEGER NOT NULL DEFAULT 0,ends_at TEXT);
+        CREATE TABLE IF NOT EXISTS assessment_run_questions(attempt_id TEXT NOT NULL REFERENCES assessment_runs(id) ON DELETE CASCADE,question_id INTEGER NOT NULL,position INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'unattempted',selected_answer TEXT,correct INTEGER,PRIMARY KEY(attempt_id,question_id),UNIQUE(attempt_id,position));
         CREATE TABLE IF NOT EXISTS interview_sessions(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, answer TEXT NOT NULL, score INTEGER, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS bookmarks(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, question_id INTEGER NOT NULL, PRIMARY KEY(user_id,question_id));
         CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, question_id INTEGER NOT NULL, reason TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL);
@@ -88,6 +91,12 @@ def init_db():
         CREATE TABLE IF NOT EXISTS company_practice(id TEXT PRIMARY KEY,company_id INTEGER NOT NULL REFERENCES company_profiles(id) ON DELETE CASCADE,category TEXT NOT NULL,content TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS company_mock_submissions(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,company_id INTEGER NOT NULL REFERENCES company_profiles(id),score INTEGER NOT NULL,total INTEGER NOT NULL,answers TEXT NOT NULL,created_at TEXT NOT NULL);
         """)
+        for question in read_json(QUESTIONS_PATH):
+            normalized=re.sub(r"[^\w\s]", " ", question.get("question", "").casefold(), flags=re.UNICODE)
+            normalized=" ".join(normalized.split())
+            category=assessment_question_category(question)
+            if normalized and category:
+                db.execute("INSERT OR IGNORE INTO assessment_question_bank(id,normalized_question,question,options,correct_answer,topic,difficulty,question_type,category,content) VALUES(?,?,?,?,?,?,?,?,?,?)",(question["id"],normalized,question["question"],json.dumps(question.get("options",[]),ensure_ascii=False),question.get("correct_answer",""),question.get("topic",""),question.get("difficulty","Medium"),question.get("type",""),category,json.dumps(question,ensure_ascii=False)))
         for p in read_json(CODING_PATH):
             db.execute("INSERT INTO coding_problems(id,title,topic,difficulty,content) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,topic=excluded.topic,difficulty=excluded.difficulty,content=excluded.content",(p["id"],p["title"],p["topic"],p["difficulty"],json.dumps(p,ensure_ascii=False)))
         sql_data=read_json(SQL_PATH,{"questions":[]})
@@ -105,6 +114,37 @@ def init_db():
 def now(): return datetime.now(timezone.utc).isoformat()
 def pw_hash(password, salt): return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 240000).hex()
 def token_hash(token): return hashlib.sha256(token.encode()).hexdigest()
+
+def assessment_question_category(question):
+    qtype=str(question.get("type","")).lower()
+    if qtype=="reasoning": return "Logical Reasoning"
+    if qtype=="verbal": return "Verbal Ability"
+    if qtype=="technical": return "Technical Fundamentals"
+    if qtype=="aptitude":
+        # Split the existing aptitude bank by difficulty so a baseline covers
+        # both foundational aptitude and more advanced quantitative ability.
+        return "Aptitude" if question.get("difficulty")=="Easy" else "Quantitative Ability"
+    return ""
+
+def select_assessment_questions(db, user_id=None, seen_ids=None):
+    seen={int(x) for x in (seen_ids or []) if str(x).isdigit()}
+    if user_id is not None:
+        seen.update(r[0] for r in db.execute("SELECT DISTINCT q.question_id FROM assessment_run_questions q JOIN assessment_runs a ON a.id=q.attempt_id WHERE a.user_id=?",(user_id,)))
+        # Legacy baseline attempts only wrote to attempts, so include them too.
+        seen.update(r[0] for r in db.execute("SELECT DISTINCT question_id FROM attempts WHERE user_id=?",(user_id,)))
+    targets={"Aptitude":["Easy","Easy"],"Logical Reasoning":["Easy","Medium"],"Verbal Ability":["Easy","Medium"],"Quantitative Ability":["Medium","Hard"],"Technical Fundamentals":["Medium","Hard"]}
+    chosen=[]; used=set(seen)
+    for category,difficulties in targets.items():
+        for difficulty in difficulties:
+            row=db.execute("SELECT id,content FROM assessment_question_bank WHERE category=? AND difficulty=? AND id NOT IN (%s) ORDER BY RANDOM() LIMIT 1" % (",".join("?" for _ in used) or "-1"),(category,difficulty,*sorted(used))).fetchone()
+            if row is None:
+                row=db.execute("SELECT id,content FROM assessment_question_bank WHERE category=? AND id NOT IN (%s) ORDER BY RANDOM() LIMIT 1" % (",".join("?" for _ in used) or "-1"),(category,*sorted(used))).fetchone()
+            if row is None:
+                available=db.execute("SELECT COUNT(DISTINCT category) FROM assessment_question_bank WHERE id NOT IN (%s)" % (",".join("?" for _ in used) or "-1"),tuple(sorted(used))).fetchone()[0]
+                return None,{"error":f"There are not enough unseen questions left in {category} for a fresh baseline. Your history has been kept; no questions were repeated.","category":category,"unseen_categories":available}
+            used.add(row["id"]); question=json.loads(row["content"]); question["assessment_category"]=category; chosen.append(question)
+    secrets.SystemRandom().shuffle(chosen)
+    return chosen,None
 
 _GOOGLE_KEYS = {"expires": 0, "keys": {}}
 def _b64url(data):
@@ -233,6 +273,75 @@ class Handler(BaseHTTPRequestHandler):
         token = self.headers.get("Authorization", "").removeprefix("Bearer ")
         row = db.execute("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?",(token_hash(token),int(time.time()))).fetchone() if token else None
         return row
+    def assessment_payload(self,db,run):
+        if not run:return {"attempt":None,"saved":True}
+        rows=db.execute("SELECT question_id,status,selected_answer,correct,position FROM assessment_run_questions WHERE attempt_id=? ORDER BY position",(run["id"],)).fetchall()
+        questions=[]; answers={}; skipped=[]
+        for row in rows:
+            record=db.execute("SELECT content FROM assessment_question_bank WHERE id=?",(row["question_id"],)).fetchone()
+            if not record:continue
+            q=json.loads(record["content"]); q.pop("correct_answer",None); q.pop("explanation",None); q["assessment_category"]=assessment_question_category(json.loads(record["content"])); questions.append(q)
+            if row["status"]=="attempted" and row["selected_answer"] is not None:answers[str(row["question_id"])]=row["selected_answer"]
+            elif row["status"]=="skipped":skipped.append(row["question_id"])
+        return {"attempt":{"attempt_id":run["id"],"kind":run["kind"],"questions":questions,"answers":answers,"skipped":skipped,"status":run["status"],"started_at":run["started_at"],"current_index":run["current_index"],"ends_at":run["ends_at"]},"saved":True}
+    def start_assessment(self,db,user,payload):
+        if user:
+            existing=db.execute("SELECT * FROM assessment_runs WHERE user_id=? AND status='in_progress' ORDER BY started_at DESC LIMIT 1",(user["id"],)).fetchone()
+            if existing and not payload.get("new_attempt"):return self.send_json(200,self.assessment_payload(db,existing))
+            if existing:db.execute("UPDATE assessment_runs SET status='abandoned' WHERE id=?",(existing["id"],))
+        questions,error=select_assessment_questions(db,user["id"] if user else None,payload.get("seen_ids",[]) if not user else None)
+        if error:return self.send_json(409,error)
+        attempt_id=secrets.token_urlsafe(18); started=now(); ends=time.time()+12*60; kind="Baseline Assessment"
+        if user:
+            ids=[q["id"] for q in questions]
+            db.execute("INSERT INTO assessment_runs(id,user_id,kind,question_ids,status,started_at,ends_at) VALUES(?,?,?,?,'in_progress',?,?)",(attempt_id,user["id"],kind,json.dumps(ids),started,datetime.fromtimestamp(ends,timezone.utc).isoformat()))
+            db.executemany("INSERT INTO assessment_run_questions(attempt_id,question_id,position) VALUES(?,?,?)",[(attempt_id,qid,i) for i,qid in enumerate(ids)])
+        return self.send_json(200,{"attempt":{"attempt_id":attempt_id,"kind":kind,"questions":[{k:v for k,v in q.items() if k not in ("correct_answer","explanation")} for q in questions],"answers":{},"skipped":[],"status":"in_progress","started_at":started,"current_index":0,"ends_at":datetime.fromtimestamp(ends,timezone.utc).isoformat()},"saved":bool(user)})
+    def save_assessment_progress(self,db,user,payload):
+        if not user:return self.send_json(200,{"saved":False})
+        attempt_id=str(payload.get("attempt_id","")); run=db.execute("SELECT id FROM assessment_runs WHERE id=? AND user_id=? AND status='in_progress'",(attempt_id,user["id"])).fetchone()
+        if not run:return self.send_json(404,{"error":"This assessment session is no longer active."})
+        rows={str(r["question_id"]):r["status"] for r in db.execute("SELECT question_id,status FROM assessment_run_questions WHERE attempt_id=?",(attempt_id,))}
+        answers=payload.get("answers",{}) if isinstance(payload.get("answers",{}),dict) else {}; skipped={str(x) for x in payload.get("skipped",[]) if str(x).isdigit()}
+        for qid in rows:
+            answer=answers.get(qid)
+            status="attempted" if answer not in (None,"") else "skipped" if qid in skipped else "unattempted"
+            db.execute("UPDATE assessment_run_questions SET status=?,selected_answer=?,correct=NULL WHERE attempt_id=? AND question_id=?",(status,str(answer) if status=="attempted" else None,attempt_id,int(qid)))
+        index=max(0,min(9,int(payload.get("current_index",0))))
+        db.execute("UPDATE assessment_runs SET current_index=? WHERE id=?",(index,attempt_id))
+        return self.send_json(200,{"saved":True})
+    def submit_baseline(self,db,user,payload):
+        attempt_id=str(payload.get("attempt_id","")); answers=payload.get("answers",[]); answers=answers if isinstance(answers,list) else []
+        selected={}
+        for item in answers:
+            try:qid=int(item.get("question_id")); value=str(item.get("answer",""))
+            except (TypeError,ValueError,AttributeError):continue
+            if value:selected[qid]=value
+        if user:
+            run=db.execute("SELECT * FROM assessment_runs WHERE id=? AND user_id=? AND status='in_progress'",(attempt_id,user["id"])).fetchone()
+            if not run:return self.send_json(404,{"error":"This assessment session is no longer active."})
+            rows=db.execute("SELECT question_id,position FROM assessment_run_questions WHERE attempt_id=? ORDER BY position",(attempt_id,)).fetchall(); allowed={r["question_id"] for r in rows}
+            if set(selected)-allowed:return self.send_json(400,{"error":"The submission contains a question outside this assessment."})
+            graded=[]; correct_count=0; skipped=set(int(x) for x in payload.get("skipped",[]) if str(x).isdigit())
+            for row in rows:
+                qid=row["question_id"]; choice=selected.get(qid); record=db.execute("SELECT correct_answer FROM assessment_question_bank WHERE id=?",(qid,)).fetchone(); correct_answer=record["correct_answer"] if record else None
+                if not choice:
+                    db.execute("UPDATE assessment_run_questions SET status=?,selected_answer=NULL,correct=NULL WHERE attempt_id=? AND question_id=?",("skipped" if qid in skipped else "unattempted",attempt_id,qid));continue
+                correct=bool(correct_answer is not None and choice==correct_answer); correct_count+=int(correct); graded.append((user["id"],qid,choice,int(correct),0,now()))
+                db.execute("UPDATE assessment_run_questions SET status='attempted',selected_answer=?,correct=? WHERE attempt_id=? AND question_id=?",(choice,int(correct),attempt_id,qid))
+            total=len(graded); qtotal=len(rows); skipped_count=sum(1 for r in rows if r["question_id"] in skipped and r["question_id"] not in selected); unanswered=qtotal-total-skipped_count; completed=now()
+            if total:
+                db.execute("INSERT INTO assessments(user_id,kind,score,total,created_at) VALUES(?,?,?,?,?)",(user["id"],run["kind"],correct_count,total,completed));db.executemany("INSERT INTO attempts(user_id,question_id,chosen,correct,seconds,created_at) VALUES(?,?,?,?,?,?)",graded)
+            db.execute("UPDATE assessment_runs SET status='completed',score=?,total=?,completed_at=? WHERE id=?",(correct_count,total,completed,attempt_id))
+        else:
+            qids=[int(x) for x in payload.get("question_ids",[]) if str(x).isdigit()]; qtotal=len(set(qids)); graded=[]; correct_count=0
+            for qid,choice in selected.items():
+                if qid not in qids:continue
+                question=db.execute("SELECT correct_answer FROM assessment_question_bank WHERE id=?",(qid,)).fetchone()
+                if question:graded.append(qid);correct_count+=int(choice==question["correct_answer"])
+            total=len(graded);skipped_count=sum(1 for x in payload.get("skipped",[]) if str(x).isdigit() and int(x) in qids and int(x) not in selected);unanswered=max(0,qtotal-total-skipped_count)
+        percent=round(correct_count/total*100) if total else 0
+        return self.send_json(200,{"attempt_id":attempt_id,"score":correct_count,"total":total,"question_total":qtotal,"skipped":skipped_count,"unanswered":unanswered,"percent":percent,"readiness":"Assessment Required" if qtotal<10 else "Readiness evidence recorded","saved":bool(user)})
     def do_GET(self):
         url = urlparse(self.path); params = parse_qs(url.query); path = url.path
         if path == "/api/health": return self.send_json(200,{"status":"ready","product":"CareerIQ","version":"1.0"})
@@ -290,6 +399,14 @@ class Handler(BaseHTTPRequestHandler):
                 if path=="/api/companies/mock-history":
                     if not user:return self.send_json(200,{"items":[],"saved":False})
                     rows=db.execute("SELECT c.name,s.score,s.total,s.created_at FROM company_mock_submissions s JOIN company_profiles c ON c.id=s.company_id WHERE s.user_id=? ORDER BY s.id DESC LIMIT 20",(user["id"],)).fetchall()
+                    return self.send_json(200,{"items":[dict(r) for r in rows],"saved":True})
+                if path=="/api/assessment/current":
+                    if not user:return self.send_json(200,{"attempt":None,"saved":False})
+                    run=db.execute("SELECT * FROM assessment_runs WHERE user_id=? AND status='in_progress' ORDER BY started_at DESC LIMIT 1",(user["id"],)).fetchone()
+                    return self.send_json(200,self.assessment_payload(db,run))
+                if path=="/api/assessment/history":
+                    if not user:return self.send_json(200,{"items":[],"saved":False})
+                    rows=db.execute("SELECT a.id,a.kind,a.question_ids,a.status,a.score,a.total,a.started_at,a.completed_at,COUNT(q.question_id) question_count,SUM(q.status='attempted') attempted,SUM(q.status='skipped') skipped,SUM(q.status='unattempted') unattempted FROM assessment_runs a LEFT JOIN assessment_run_questions q ON q.attempt_id=a.id WHERE a.user_id=? GROUP BY a.id ORDER BY a.started_at DESC LIMIT 50",(user["id"],)).fetchall()
                     return self.send_json(200,{"items":[dict(r) for r in rows],"saved":True})
                 if not user: return self.send_json(401,{"error":"Sign in to view your private progress."})
                 if path=="/api/me": return self.send_json(200,{"id":user["id"],"name":user["name"],"email":user["email"],"target_role":user["target_role"]})
@@ -374,6 +491,8 @@ class Handler(BaseHTTPRequestHandler):
                     if not user or not hmac.compare_digest(user["password_hash"],pw_hash(str(payload.get("password","")),user["salt"])): return self.send_json(401,{"error":"Email or password is incorrect."})
                     return self.issue_session(db,user["id"],{"id":user["id"],"name":user["name"],"email":user["email"],"target_role":user["target_role"]})
                 user=self.auth(db)
+                if path=="/api/assessment/start": return self.start_assessment(db,user,payload)
+                if path=="/api/assessment/progress": return self.save_assessment_progress(db,user,payload)
                 if not user and path=="/api/resume/analyze":
                     text=extract_file(payload["file_name"],bytes.fromhex(payload.get("hex",""))) if payload.get("file_name") else str(payload.get("text",""))
                     return self.send_json(200,{"resume":extract_resume(text),"created_at":now(),"saved":False})
@@ -383,10 +502,11 @@ class Handler(BaseHTTPRequestHandler):
                     correct=str(payload.get("answer",""))==q["correct_answer"]
                     return self.send_json(200,{"correct":correct,"answer":q["correct_answer"],"explanation":q["explanation"],"saved":False})
                 if not user and path=="/api/assessment/submit":
+                    if payload.get("attempt_id"):return self.submit_baseline(db,None,payload)
                     graded=[]
                     for answer in payload.get("answers",[]):
                         q=self.find_question(int(answer.get("question_id",0)))
-                        if q:graded.append(str(answer.get("answer",""))==q["correct_answer"])
+                        if q and str(answer.get("answer","")):graded.append(str(answer.get("answer",""))==q["correct_answer"])
                     total=len(graded); score=sum(graded)
                     return self.send_json(200,{"score":score,"total":total,"percent":round(score/total*100) if total else 0,"readiness":"Guest preview — not saved"})
                 if not user and path=="/api/sql/execute": return self.execute_sql(payload,None,db)
@@ -397,6 +517,7 @@ class Handler(BaseHTTPRequestHandler):
                     token=self.headers.get("Authorization", "").removeprefix("Bearer "); db.execute("DELETE FROM sessions WHERE token_hash=?",(token_hash(token),)); return self.send_json(200,{"ok":True})
                 if not user: return self.send_json(401,{"error":"Sign in first to save your work."})
                 uid=user["id"]
+                if path=="/api/assessment/submit" and payload.get("attempt_id"):return self.submit_baseline(db,user,payload)
                 if path=="/api/target-role":
                     role=str(payload.get("role", "")).strip()[:100]; db.execute("UPDATE users SET target_role=? WHERE id=?",(role,uid)); return self.send_json(200,{"target_role":role})
                 if path=="/api/resume/analyze":
@@ -410,19 +531,6 @@ class Handler(BaseHTTPRequestHandler):
                     correct=str(payload.get("answer",""))==q["correct_answer"]; db.execute("INSERT INTO attempts(user_id,question_id,chosen,correct,seconds,created_at) VALUES(?,?,?,?,?,?)",(uid,qid,str(payload.get("answer","")),int(correct),max(0,int(payload.get("seconds",0))),now()))
                     if not correct: db.execute("INSERT INTO reports(user_id,question_id,reason,detail,status,created_at) VALUES(?,?,?,?,?,?)",(uid,qid,"Wrong answer","Saved automatically to your review list.","review",now()))
                     return self.send_json(200,{"correct":correct,"answer":q["correct_answer"],"explanation":q["explanation"]})
-                if path=="/api/assessment/submit":
-                    answers=payload.get("answers",[]); graded=[]
-                    saved=[]
-                    for answer in answers:
-                        q=self.find_question(int(answer.get("question_id",0)))
-                        if q:
-                            selected=str(answer.get("answer","")); correct=selected==q["correct_answer"]
-                            graded.append(correct); saved.append((uid,q['id'],selected,int(correct),0,now()))
-                    score=sum(graded); total=len(graded); kind=str(payload.get("kind","Initial assessment"))[:80]
-                    if total:
-                        db.execute("INSERT INTO assessments(user_id,kind,score,total,created_at) VALUES(?,?,?,?,?)",(uid,kind,score,total,now()))
-                        db.executemany("INSERT INTO attempts(user_id,question_id,chosen,correct,seconds,created_at) VALUES(?,?,?,?,?,?)",saved)
-                    return self.send_json(200,{"score":score,"total":total,"percent":round(score/total*100) if total else 0,"readiness":"Assessment Required" if total<10 else "Readiness evidence recorded"})
                 if path=="/api/bookmarks/toggle":
                     qid=int(payload.get("question_id",0)); found=db.execute("SELECT 1 FROM bookmarks WHERE user_id=? AND question_id=?",(uid,qid)).fetchone()
                     if found: db.execute("DELETE FROM bookmarks WHERE user_id=? AND question_id=?",(uid,qid)); saved=False
@@ -434,6 +542,16 @@ class Handler(BaseHTTPRequestHandler):
                     answer=str(payload.get("answer",""))[:10000]; kind=str(payload.get("kind","Technical"))[:40]
                     db.execute("INSERT INTO interview_sessions(user_id,kind,answer,created_at) VALUES(?,?,?,?)",(uid,kind,answer,now())); return self.send_json(201,{"ok":True})
                 if path=="/api/sql/execute": return self.execute_sql(payload,user,db)
+                if path=="/api/assessment/submit":
+                    graded=[];saved=[]
+                    for answer in payload.get("answers",[]):
+                        q=self.find_question(int(answer.get("question_id",0)))
+                        if q and str(answer.get("answer","")):
+                            selected=str(answer.get("answer",""));correct=selected==q["correct_answer"];graded.append(correct);saved.append((uid,q["id"],selected,int(correct),0,now()))
+                    score=sum(graded);total=len(graded);kind=str(payload.get("kind","Initial assessment"))[:80]
+                    if total:
+                        db.execute("INSERT INTO assessments(user_id,kind,score,total,created_at) VALUES(?,?,?,?,?)",(uid,kind,score,total,now()));db.executemany("INSERT INTO attempts(user_id,question_id,chosen,correct,seconds,created_at) VALUES(?,?,?,?,?,?)",saved)
+                    return self.send_json(200,{"score":score,"total":total,"percent":round(score/total*100) if total else 0,"readiness":"Assessment Required" if total<10 else "Readiness evidence recorded"})
                 if path=="/api/interview/evaluate": return self.evaluate_interview(payload)
                 if path=="/api/interview/turn": return self.adaptive_interview_turn(payload)
                 return self.send_json(404,{"error":"Route not found"})
